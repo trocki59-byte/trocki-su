@@ -5,7 +5,10 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "start": "node scripts/preview.mjs",
-    "test": "node --test worker/api.test.mjs worker/location.test.mjs scripts/theme.test.mjs scripts/cors.test.mjs",
-    "validate": "node scripts/validate-artifact.mjs"
+    "test": "node --test worker/api.test.mjs worker/location.test.mjs scripts/theme.test.mjs scripts/cors.test.mjs scripts/standalone.test.mjs scripts/two-web.test.mjs",
+    "validate": "node scripts/validate-artifact.mjs",
+    "standalone": "node scripts/standalone.mjs",
+    "web:build": "node scripts/build-two-web.mjs",
+    "web:trial": "node scripts/start-two-local.mjs"
   }
 }

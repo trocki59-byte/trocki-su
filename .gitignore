@@ -9,3 +9,7 @@ node_modules/
 .wrangler/
 *.sqlite
 *.sqlite-*
+
+web-dist/
+yerel-web/
+/veri/

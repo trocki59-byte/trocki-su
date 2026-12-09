@@ -1,0 +1,36 @@
+TROÇKİ SU — İKİ AYRI WEB UYGULAMASI
+
+Hızlı deneme (Windows, Node.js 24 veya üstü):
+1. Tüm paketi bir klasöre çıkarın; BASLAT-DENEME.cmd dosyasını açın.
+2. Şirket: http://localhost:4187/ (kurulum kodu komut ekranında).
+3. Müşteri: http://localhost:4186/ (ayrı tarayıcı sekmesi).
+4. Şirketi kurun, müşteri hesabı açın, örnek sipariş verin.
+   Şirket ekranında Yenile'ye basın. Siparişi ilerletin, teslim
+   ettikten sonra Tahsilatlar bölümünde alınan ödemeyi kaydedin.
+5. Raporlar menüsünde Türkiye saatine göre gün ve toplamları görün.
+   Tahsilat kaydı para çekmez; tam ödeme içindir.
+
+GitHub Pages yayını (teknik kurulum):
+- Her firma için kendi kalıcı sunucusu ve SQLite dosyası gerekir.
+  GitHub'a veri dosyası, kurulum kodu, parola veya oturum anahtarı koymayın.
+- Firma API'sini HTTPS arkasında çalıştırın:
+  TS_ORIGIN=https://api.firma.example, TS_DB_PATH=firmaya-ozel-dosya.
+  Node.js 24+ ile: node scripts/standalone.mjs
+  Node 127.0.0.1 üzerinde TS_PORT'a bağlanır (varsayılan 4185).
+- TS_CUSTOMER_ORIGIN ve TS_COMPANY_ORIGIN değişkenlerine ilgili ön yüzlerin
+  yalnızca kökenini yazın (ör. https://hesap.github.io, depo yolu olmadan).
+  Gerçek kullanımda iki ayrı özel alan adı önerilir. Bu, tarayıcıda
+  müşteri ve yönetim kodunu farklı güvenlik alanlarında tutar.
+- Bu pakette ayrı github-musteri ve github-sirket klasörleri vardır.
+  Her klasörün index.html dosyasında ugur-api-base etiketindeki
+  http://localhost:4185 yerine firmaya ait HTTPS API adresini yazın.
+  Alternatif: TS_API_ORIGIN ile node scripts/build-two-web.mjs web-dist
+- Her klasörün içeriğini ayrı GitHub deposunun kök dizinine koyun.
+  Settings > Pages > Deploy from a branch > main > / (root) ile yayımlayın.
+  Alan adları hazır olunca izin verilen kökenleri API'de güncelleyin.
+- İlk kez şirket kurulum kodunu firmaya özel konsoldan alın. Ürün,
+  fiyat, stok ve hizmet bölgelerini gerçek kullanımdan önce düzenleyin.
+- Gerçek müşterilere bağlantıyı vermeden önce, bir test siparişi ve
+  tahsilat ile akışı doğrulayın; veritabanı yedekleme düzenini kurun.
+- Çerkezköy harita verisi: © OpenStreetMap katkıcıları, ODbL 1.0.
+  https://www.openstreetmap.org/copyright
