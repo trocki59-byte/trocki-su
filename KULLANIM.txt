@@ -1,0 +1,27 @@
+UĞUR SU — Sultan Su sipariş ve dağıtım
+
+Node.js 22.13 veya üzeri gerekir. Harici paket kurulumu gerekmez.
+
+npm test : SQL tabanlı API testleri
+npm start : http://127.0.0.1:4173 adresinde yerel önizleme
+npm run build : tek dosyalı Cloudflare Worker ve D1 şemasını üretir
+npm run validate : yayın dosyasını doğrular
+
+Yerel şirket şifresi: local-admin-test
+Yerel dağıtıcı şifresi: local-driver-test
+Yerel önizleme verileri bellektedir; program durunca silinir. Yayındaki sürüm kalıcı D1 kullanır.
+
+Ekranlar: /#shop müşteri, /#admin şirket, /#driver dağıtım ekibi.
+Sunucu ortam değişkenleri: ADMIN_KEY ve DRIVER_KEY. Gerçek şifreler kaynak kodda yer almaz.
+Dağıtıcılar ekip şifresini paylaşır; kişi bazlı yetkilendirme yoktur.
+Ürün boyları, paketler ve fiyatlar örnektir. Gerçek katalog şirket tarafından girilmelidir.
+Kapıda kart yalnızca ödeme tercihidir. Online ödeme, SMS ve otomatik rota planlaması yoktur.
+
+Dosyalar:
+worker/index.js : API, yetkilendirme, sipariş ve stok işlemleri
+worker/ui.js : mobil uyumlu müşteri/şirket/dağıtıcı ekranları
+drizzle/ : D1 şeması ve sürüm günlüğü
+scripts/ : derleme, doğrulama ve yerel önizleme
+
+Yayın Cloudflare Workers uyumlu bir ortam ve DB isimli D1 bağlaması gerektirir.
+Sites yayın ayarları .openai/hosting.json içindedir. DB şeması yayın sırasında uygulanır.

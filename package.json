@@ -1,0 +1,11 @@
+{
+  "name": "ugur-su",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/preview.mjs",
+    "test": "node --test worker/api.test.mjs scripts/theme.test.mjs",
+    "validate": "node scripts/validate-artifact.mjs"
+  }
+}

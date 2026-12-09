@@ -1,0 +1,19 @@
+name: UĞUR SU kontrolleri
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test worker/api.test.mjs scripts/theme.test.mjs
+      - run: node scripts/check-ui.mjs
+      - run: node scripts/build.mjs
+      - run: node scripts/validate-artifact.mjs
