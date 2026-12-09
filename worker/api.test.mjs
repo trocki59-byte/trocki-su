@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 import worker from './index.js';
-function setup(){const db=new DatabaseSync(':memory:');for(const f of ['0000_init','0001_customer_members'])db.exec(readFileSync(new URL('../drizzle/'+f+'.sql',import.meta.url),'utf8'));return {DB:{prepare(sql){return {bind(...args){this.args=args;return this},async all(){return {results:db.prepare(sql).all(...(this.args||[]))}},async first(){return db.prepare(sql).get(...(this.args||[]))||null},async run(){const r=db.prepare(sql).run(...(this.args||[]));return {meta:{changes:r.changes}}}}},async batch(stmts){db.exec('BEGIN');try{const r=[];for(const s of stmts)r.push(await s.run());db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e}}},ADMIN_KEY:'admin-secret',DRIVER_KEY:'driver-secret'};}
+function setup(){const db=new DatabaseSync(':memory:');for(const f of ['0000_init','0001_customer_members','0002_company_setup'])db.exec(readFileSync(new URL('../drizzle/'+f+'.sql',import.meta.url),'utf8'));return {DB:{prepare(sql){return {bind(...args){this.args=args;return this},async all(){return {results:db.prepare(sql).all(...(this.args||[]))}},async first(){return db.prepare(sql).get(...(this.args||[]))||null},async run(){const r=db.prepare(sql).run(...(this.args||[]));return {meta:{changes:r.changes}}}}},async batch(stmts){db.exec('BEGIN');try{const r=[];for(const s of stmts)r.push(await s.run());db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e}}},ADMIN_KEY:'admin-secret',DRIVER_KEY:'driver-secret'};}
 async function req(env,path,method='GET',body,key,member){return worker.fetch(new Request('https://test.local'+path,{method,headers:{'content-type':'application/json',...(key?{'x-staff-key':key}:{}),...(member||env.testMember?{authorization:'Bearer '+(member||env.testMember)}:{})},body:body?JSON.stringify(body):undefined}),env)}
 async function memberSetup(){const e=setup();const r=await req(e,'/api/member/signup','POST',{username:'sample',secret:'d'.repeat(64)});assert.equal(r.status,201);e.testMember=(await r.json()).token;return e;}
 const order={name:'Deneme Müşterisi',phone:'05321234567',address:'Deneme Mahallesi No 12 Daire 3',region:'Merkez',payment:'Nakit',items:[{id:'p19',qty:2}],requestId:'11111111-1111-4111-8111-111111111111'};
@@ -43,4 +43,33 @@ test('account recovery rotates codes, revokes older sessions and changes the log
  assert.equal((await post('login',{secret:'c'.repeat(64)})).status,401);
  assert.equal((await post('login',{secret:'e'.repeat(64)})).status,200);
  assert.equal((await post('recover',{secret:'f'.repeat(64),recovery:first.recovery})).status,401);
+});
+test('only the designated, authenticated member gains owner permissions',async()=>{
+ const e=setup();
+ const enroll=async(username)=>await (await req(e,'/api/member/signup','POST',{username,secret:'7'.repeat(64)})).json();
+ const a=await enroll('owner-test'),b=await enroll('other-test');
+ const info=await (await req(e,'/api/member/account','GET',null,null,a.token)).json();
+ assert.match(info.accountId,/^[0-9a-f-]{36}$/);assert.equal(info.isOwner,false);
+ assert.equal((await req(e,'/api/admin/orders','GET',null,null,a.token)).status,401);
+ e.OWNER_MEMBER_ID=info.accountId;
+ const sessionA=await req(e,'/api/session','GET',null,null,a.token);
+ assert.equal(sessionA.status,200);assert.equal((await sessionA.json()).role,'admin');
+ assert.equal((await req(e,'/api/admin/orders','GET',null,null,b.token)).status,401);
+ assert.equal((await req(e,'/api/admin/orders','GET',null,'driver-secret',b.token)).status,403);
+ assert.equal((await req(e,'/api/admin/orders','GET',null,null,info.accountId)).status,401);
+});
+test('company setup is confined to administrators and the manager name stays private',async()=>{
+ const e=setup(),body={company:'Örnek Su Şirketi',contact:'Yetkili Örnek'};
+ assert.equal((await req(e,'/api/admin/setup','POST',body)).status,401);
+ assert.equal((await req(e,'/api/admin/setup','POST',body,'driver-secret')).status,403);
+ const initial=await (await req(e,'/api/admin/setup','GET',null,'admin-secret')).json();
+ assert.equal(initial.complete,false);
+ assert.equal((await req(e,'/api/admin/setup','POST',{...body,contact:''},'admin-secret')).status,400);
+ assert.equal((await req(e,'/api/admin/setup','POST',body,'admin-secret')).status,200);
+ const after=await (await req(e,'/api/admin/setup','GET',null,'admin-secret')).json();
+ assert.deepEqual(after,{complete:true,...body});
+ const catalog=await (await req(e,'/api/catalog')).json();
+ assert.equal(catalog.settings.company,body.company);
+ assert.ok(!JSON.stringify(catalog).includes(body.contact));
+ assert.equal((await req(e,'/api/admin/setup','POST',{company:'Başka',contact:'Başka'},'admin-secret')).status,409);
 });

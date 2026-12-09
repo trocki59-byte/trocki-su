@@ -13,7 +13,7 @@ export async function getMember(request,db){
  if(!token)return null;
  return db.prepare('SELECT m.id,m.username FROM member_sessions s JOIN members m ON m.id=s.member_id WHERE s.token_hash=? AND s.expires_at>? AND s.credential_salt=m.salt').bind(await memberDigest(token),Date.now()).first();
 }
-export async function memberApi(request,db,path,json,err){
+export async function memberApi(request,db,path,json,err,ownerId){
  const now=Date.now();
  async function limit(bucket,max,window){
   const n=await db.prepare('INSERT INTO member_limits(bucket,n,expires_at) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET n=CASE WHEN expires_at<=? THEN 1 ELSE n+1 END,expires_at=CASE WHEN expires_at<=? THEN excluded.expires_at ELSE expires_at END RETURNING n').bind(await memberDigest('ugur-rate:'+bucket),now+window,now,now).first();
@@ -66,7 +66,7 @@ export async function memberApi(request,db,path,json,err){
    db.prepare('SELECT name,phone,address,region FROM orders WHERE customer_id=? ORDER BY created_at DESC,id DESC LIMIT 1').bind(who.id).first(),
    db.prepare('SELECT id,status,items,total,created_at FROM orders WHERE customer_id=? ORDER BY created_at DESC,id DESC LIMIT 50').bind(who.id).all()
   ]);
-  return json({username:who.username,profile,orders:orders.results});
+  return json({username:who.username,accountId:who.id,isOwner:who.id===ownerId,profile,orders:orders.results});
  }
  return json({error:'İşlem bulunamadı.'},404);
 }

@@ -58,3 +58,8 @@ Harita verisi © [OpenStreetMap katkıcıları](https://www.openstreetmap.org/co
 ### Müşteri üyeliği
 
 Katalog herkese açıktır. Yeni sipariş için müşteri hesabı zorunludur. Hesap, önceki siparişleri ve en son verilen siparişin teslimat bilgilerini gösterir; sonraki sepette bu bilgiler doldurulur ve düzenlenebilir. Eski misafir siparişleri otomatik olarak hiçbir üyeye bağlanmaz. Kullanıcı adı ve şifre ile giriş yapılır; şifre kaybolursa kayıt sırasında verilen tek kullanımlık kurtarma kodu kullanılır. SMS/e-posta gönderilmez. `0001_customer_members` şema güncellemesi verileri silmeden üyeliği ekler.
+
+
+Site sahibi, yönetim için ayrı personel şifresi kullanmak yerine kendi müşteri hesabını `OWNER_MEMBER_ID` ayarıyla eşleştirebilir. Değer yalnızca sunucuda kullanılır, Hesabım ekranındaki hesap kimliğiyle eşleşir ve geçerli oturum olmadan yönetici erişimi vermez. Diğer müşteri ve dağıtıcı rolleri değişmez.
+
+İlk yönetici girişinde şirket ve yetkili adı doldurulur. Daha sonra Şirket ayarları ekranından güncellenebilir. Yetkili kişinin adı müşteriye gösterilmez; erişim, isim alanından değil doğrulanmış yönetici hesabından gelir.

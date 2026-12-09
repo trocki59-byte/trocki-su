@@ -6,16 +6,25 @@ const statuses=['Alındı','Hazırlanıyor','Yolda','Teslim edildi'];
 const json=(x,status=200)=>new Response(JSON.stringify(x),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'}});
 const err=(message,status=400)=>{throw Object.assign(new Error(message),{status})};
 const text=(v,max=500)=>typeof v==='string'?v.trim().slice(0,max):'';
-async function seed(db){await db.batch([...defaults.map(p=>db.prepare('INSERT OR IGNORE INTO products (id,name,category,size,price,stock) VALUES (?,?,?,?,?,?)').bind(...p)),db.prepare('INSERT OR IGNORE INTO settings VALUES (1,?,?,?,?)').bind('UĞUR SU','','Merkez','Örnek katalog ve fiyatlar. Gerçek satış öncesinde şirket tarafından güncellenmelidir.')]);}
-function staff(request,env){const key=request.headers.get('x-staff-key');return key&&env.ADMIN_KEY&&key===env.ADMIN_KEY?'admin':key&&env.DRIVER_KEY&&key===env.DRIVER_KEY?'driver':null;}
+async function seed(db){await db.batch([...defaults.map(p=>db.prepare('INSERT OR IGNORE INTO products (id,name,category,size,price,stock) VALUES (?,?,?,?,?,?)').bind(...p)),db.prepare('INSERT OR IGNORE INTO settings (id,company,phone,regions,notice) VALUES (1,?,?,?,?)').bind('UĞUR SU','','Merkez','Örnek katalog ve fiyatlar. Gerçek satış öncesinde şirket tarafından güncellenmelidir.')]);}
+async function staff(request,env){
+ const key=request.headers.get('x-staff-key');
+ if(key&&env.ADMIN_KEY&&key===env.ADMIN_KEY)return 'admin';
+ if(env.OWNER_MEMBER_ID&&request.headers.has('authorization')){
+  const member=await getMember(request,env.DB);
+  if(member&&member.id===env.OWNER_MEMBER_ID)return 'admin';
+ }
+ return key&&env.DRIVER_KEY&&key===env.DRIVER_KEY?'driver':null;
+}
 async function api(request,env,url){
  const db=env.DB;if(!db)return json({error:'Veritabanı bağlantısı henüz hazır değil.'},503);
- const p=url.pathname,method=request.method,role=staff(request,env);
- if(p.startsWith('/api/member/'))return memberApi(request,db,p,json,err);
+ const p=url.pathname,method=request.method;
+ if(p.startsWith('/api/member/'))return memberApi(request,db,p,json,err,env.OWNER_MEMBER_ID);
+ const role=/^\/api\/(?:session$|admin(?:\/|$)|driver(?:\/|$))/.test(p)?await staff(request,env):null;
  await seed(db);
  if(p.startsWith('/api/admin')||p.startsWith('/api/driver')||p==='/api/session'){if(!role)err('Personel şifresi geçersiz.',401);if(p.startsWith('/api/admin')&&role!=='admin')err('Bu işlem şirket yetkisi gerektirir.',403);}
  if(p==='/api/session')return json({role});
- if(p==='/api/catalog')return json({products:(await db.prepare('SELECT * FROM products WHERE active=1 ORDER BY rowid').all()).results,settings:await db.prepare('SELECT * FROM settings WHERE id=1').first()});
+ if(p==='/api/catalog')return json({products:(await db.prepare('SELECT * FROM products WHERE active=1 ORDER BY rowid').all()).results,settings:await db.prepare('SELECT company,phone,regions,notice FROM settings WHERE id=1').first()});
  if(p==='/api/orders'&&method==='POST'){
  const member=await getMember(request,db);if(!member)err('Sipariş için müşteri hesabınıza giriş yapın.',401);
  const b=await request.json();if(!/^[0-9a-f-]{36}$/i.test(b.requestId||''))err('Sipariş anahtarı geçersiz.');
@@ -45,7 +54,18 @@ async function api(request,env,url){
  }
  if(p==='/api/admin/products'&&method==='GET')return json((await db.prepare('SELECT * FROM products ORDER BY rowid').all()).results);
  if(p==='/api/admin/products'&&method==='POST'){const b=await request.json();const id=text(b.id,80)||crypto.randomUUID(),name=text(b.name,120),size=text(b.size,80),category=text(b.category,60);if(!name||!size||!category||!Number.isSafeInteger(b.price)||b.price<0||!Number.isInteger(b.stock)||b.stock<0||b.stock>1000000)err('Ürün adı, boy, fiyat ve stok bilgilerini kontrol edin.');if(b.id){if(!Number.isInteger(b.expectedStock)||!Number.isInteger(b.expectedPrice)||!Number.isInteger(b.expectedActive))err('Ürün bilgilerini yenileyin.',409);const result=await db.prepare('UPDATE products SET name=?,category=?,size=?,price=?,stock=?,active=? WHERE id=? AND stock=? AND price=? AND active=?').bind(name,category,size,b.price,b.stock,b.active===0?0:1,id,b.expectedStock,b.expectedPrice,b.expectedActive).run();if(!result.meta.changes)err('Ürün veya stok değişti. Sayfayı yenileyip tekrar düzenleyin.',409);}else await db.prepare('INSERT INTO products (id,name,category,size,price,stock,active) VALUES (?,?,?,?,?,?,?)').bind(id,name,category,size,b.price,b.stock,b.active===0?0:1).run();return json({ok:true});}
- if(p==='/api/admin/settings'&&method==='POST'){const b=await request.json();if(!text(b.company,100)||!text(b.regions,1000))err('Şirket adı ve en az bir hizmet bölgesi gerekli.');await db.prepare('UPDATE settings SET company=?,phone=?,regions=?,notice=? WHERE id=1').bind(text(b.company,100),text(b.phone,30),text(b.regions,1000),text(b.notice,800)).run();return json({ok:true});}
+ if(p==='/api/admin/setup'&&method==='GET'){
+  const v=await db.prepare('SELECT company,authorized_name,setup_complete FROM settings WHERE id=1').first();
+  return json({complete:v.setup_complete===1,company:v.company,contact:v.authorized_name});
+ }
+ if(p==='/api/admin/setup'&&method==='POST'){
+  const b=await request.json(),company=text(b.company,100),contact=text(b.contact,100);
+  if(company.length<2||contact.length<2)err('Şirket adını ve yetkili kişinin adını girin.');
+  const r=await db.prepare('UPDATE settings SET company=?, authorized_name=?, setup_complete=1 WHERE id=1 AND setup_complete=0').bind(company,contact).run();
+  if(!r.meta.changes)err('Şirket kurulumu zaten tamamlandı. Şirket ayarlarından düzenleyebilirsiniz.',409);
+  return json({ok:true});
+ }
+ if(p==='/api/admin/settings'&&method==='POST'){const b=await request.json();if(!text(b.company,100)||!text(b.regions,1000))err('Şirket adı ve en az bir hizmet bölgesi gerekli.');await db.prepare('UPDATE settings SET company=?,phone=?,regions=?,notice=?,authorized_name=COALESCE(?,authorized_name) WHERE id=1').bind(text(b.company,100),text(b.phone,30),text(b.regions,1000),text(b.notice,800),text(b.contact,100)||null).run();return json({ok:true});}
  return json({error:'İşlem bulunamadı.'},404);
 }
 const pagesOrigin='https://trocki59-byte.github.io';
