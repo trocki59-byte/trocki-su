@@ -34,7 +34,7 @@ export async function memberApi(request,db,path,json,err,ownerId){
   if(!/^[a-z0-9][a-z0-9_.-]{3,31}$/.test(username)||!hashOk(b?.secret))err('Kullanıcı adı veya şifre geçersiz.');
   const ip=request.headers.get('cf-connecting-ip')||'unavailable';
   await limit(path+':ip:'+ip,path.endsWith('/signup')?12:45,3600000);
-  await limit(path+':user:'+username,path.endsWith('/signup')?6:10,900000);
+  await limit(path+':user:'+username,path.endsWith('/signup')?6:5,900000);
   if(path.endsWith('/signup')){
    const salt=memberRandom(16),id=crypto.randomUUID(),recovery=memberRandom(16);
    const created=await db.prepare('INSERT OR IGNORE INTO members(id,username,salt,secret_hash,recovery_hash,created_at) VALUES (?,?,?,?,?,?)').bind(id,username,salt,await memberDigest(salt+':'+b.secret),await memberDigest('recovery:'+recovery),now).run();

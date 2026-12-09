@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 import worker from './index.js';
-function setup(){const db=new DatabaseSync(':memory:');for(const f of ['0000_init','0001_customer_members','0002_company_setup'])db.exec(readFileSync(new URL('../drizzle/'+f+'.sql',import.meta.url),'utf8'));return {DB:{prepare(sql){return {bind(...args){this.args=args;return this},async all(){return {results:db.prepare(sql).all(...(this.args||[]))}},async first(){return db.prepare(sql).get(...(this.args||[]))||null},async run(){const r=db.prepare(sql).run(...(this.args||[]));return {meta:{changes:r.changes}}}}},async batch(stmts){db.exec('BEGIN');try{const r=[];for(const s of stmts)r.push(await s.run());db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e}}},ADMIN_KEY:'admin-secret',DRIVER_KEY:'driver-secret'};}
+function setup(){const db=new DatabaseSync(':memory:');for(const f of ['0000_init','0001_customer_members','0002_company_setup','0003_company_profile'])db.exec(readFileSync(new URL('../drizzle/'+f+'.sql',import.meta.url),'utf8'));return {DB:{prepare(sql){return {bind(...args){this.args=args;return this},async all(){return {results:db.prepare(sql).all(...(this.args||[]))}},async first(){return db.prepare(sql).get(...(this.args||[]))||null},async run(){const r=db.prepare(sql).run(...(this.args||[]));return {meta:{changes:r.changes}}}}},async batch(stmts){db.exec('BEGIN');try{const r=[];for(const s of stmts)r.push(await s.run());db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e}}},ADMIN_KEY:'admin-secret',DRIVER_KEY:'driver-secret'};}
 async function req(env,path,method='GET',body,key,member){return worker.fetch(new Request('https://test.local'+path,{method,headers:{'content-type':'application/json',...(key?{'x-staff-key':key}:{}),...(member||env.testMember?{authorization:'Bearer '+(member||env.testMember)}:{})},body:body?JSON.stringify(body):undefined}),env)}
 async function memberSetup(){const e=setup();const r=await req(e,'/api/member/signup','POST',{username:'sample',secret:'d'.repeat(64)});assert.equal(r.status,201);e.testMember=(await r.json()).token;return e;}
 const order={name:'Deneme Müşterisi',phone:'05321234567',address:'Deneme Mahallesi No 12 Daire 3',region:'Merkez',payment:'Nakit',items:[{id:'p19',qty:2}],requestId:'11111111-1111-4111-8111-111111111111'};
@@ -59,7 +59,7 @@ test('only the designated, authenticated member gains owner permissions',async()
  assert.equal((await req(e,'/api/admin/orders','GET',null,null,info.accountId)).status,401);
 });
 test('company setup is confined to administrators and the manager name stays private',async()=>{
- const e=setup(),body={company:'Örnek Su Şirketi',contact:'Yetkili Örnek'};
+ const e=setup(),body={company:'Örnek Su Şirketi',contact:'Yetkili Örnek',legalTitle:'Örnek Ticaret A.Ş.',phone:'',businessAddress:''};
  assert.equal((await req(e,'/api/admin/setup','POST',body)).status,401);
  assert.equal((await req(e,'/api/admin/setup','POST',body,'driver-secret')).status,403);
  const initial=await (await req(e,'/api/admin/setup','GET',null,'admin-secret')).json();
@@ -71,5 +71,25 @@ test('company setup is confined to administrators and the manager name stays pri
  const catalog=await (await req(e,'/api/catalog')).json();
  assert.equal(catalog.settings.company,body.company);
  assert.ok(!JSON.stringify(catalog).includes(body.contact));
- assert.equal((await req(e,'/api/admin/setup','POST',{company:'Başka',contact:'Başka'},'admin-secret')).status,409);
+ assert.equal((await req(e,'/api/admin/setup','POST',{...body,company:'Başka',contact:'Başka'},'admin-secret')).status,409);
+});
+test('four-character customer credentials work and repeated incorrect logins are limited',async()=>{
+ const e=setup(),username='kisatest';
+ const {deriveMemberSecret}=await import('./member-client.js');
+ const secret=await deriveMemberSecret(username,'3816');
+ const auth=(path,value)=>req(e,'/api/member/'+path,'POST',{username,secret:value});
+ assert.equal((await auth('signup',secret)).status,201);
+ assert.equal((await auth('login',secret)).status,200);
+ for(let i=0;i<4;i++)assert.equal((await auth('login','f'.repeat(64))).status,401);
+ assert.equal((await auth('login','f'.repeat(64))).status,429);
+});
+test('administrator first setup requires a legal title and keeps private details out of the catalogue',async()=>{
+ const e=setup(),body={company:'Örnek Su',legalTitle:'Örnek Su Dağıtım Limited Şirketi',contact:'Örnek Yetkili',phone:'',businessAddress:'Kapalı örnek adres'};
+ assert.equal((await req(e,'/api/admin/setup','POST',{...body,legalTitle:''},'admin-secret')).status,400);
+ assert.equal((await req(e,'/api/admin/setup','POST',body,'admin-secret')).status,200);
+ const snapshot=await (await req(e,'/api/admin/setup','GET',null,'admin-secret')).json();
+ assert.equal(snapshot.legalTitle,body.legalTitle);assert.equal(snapshot.businessAddress,body.businessAddress);
+ const catalog=await (await req(e,'/api/catalog')).json();
+ assert.ok(!JSON.stringify(catalog).includes(body.businessAddress));
+ assert.ok(!JSON.stringify(catalog).includes(body.contact));
 });

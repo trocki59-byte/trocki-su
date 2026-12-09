@@ -63,3 +63,5 @@ Katalog herkese açıktır. Yeni sipariş için müşteri hesabı zorunludur. He
 Site sahibi, yönetim için ayrı personel şifresi kullanmak yerine kendi müşteri hesabını `OWNER_MEMBER_ID` ayarıyla eşleştirebilir. Değer yalnızca sunucuda kullanılır, Hesabım ekranındaki hesap kimliğiyle eşleşir ve geçerli oturum olmadan yönetici erişimi vermez. Diğer müşteri ve dağıtıcı rolleri değişmez.
 
 İlk yönetici girişinde şirket ve yetkili adı doldurulur. Daha sonra Şirket ayarları ekranından güncellenebilir. Yetkili kişinin adı müşteriye gösterilmez; erişim, isim alanından değil doğrulanmış yönetici hesabından gelir.
+
+Şirket kurulumu: müşteriye görünen şirket adı, ticari unvan ve yetkili kişi ayrı alanlardır. İş telefonu ve şirket adresi isteğe bağlıdır. Girilen iş telefonu müşteriye gösterilir; ticari unvan, yetkili adı ve şirket adresi yönetim panelinde kalır.

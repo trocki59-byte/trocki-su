@@ -10,3 +10,7 @@ assert.match(page, /id="entry-menu"[^]*?Üye Girişi[^]*?Şirket Girişi[^]*?Da�
 assert.ok(!page.includes('Ürün Menüsü'));
 assert.ok(page.includes('id="catalog"'));
 assert.match(page, /id="entry-menu"[^]*?<summary>Menü<\/summary>[^]*?Ürünler[^]*?Sepet \/ Sipariş Ver[^]*?Sipariş Takibi/);
+assert.match(page, /id="member-password"[^>]*minlength="4"/);
+assert.ok(page.includes('En az 4 karakter'));
+assert.ok(!page.includes('en az bir harf ve bir rakam'));
+assert.ok(page.includes('id="setup-title"'));

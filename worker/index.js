@@ -55,17 +55,17 @@ async function api(request,env,url){
  if(p==='/api/admin/products'&&method==='GET')return json((await db.prepare('SELECT * FROM products ORDER BY rowid').all()).results);
  if(p==='/api/admin/products'&&method==='POST'){const b=await request.json();const id=text(b.id,80)||crypto.randomUUID(),name=text(b.name,120),size=text(b.size,80),category=text(b.category,60);if(!name||!size||!category||!Number.isSafeInteger(b.price)||b.price<0||!Number.isInteger(b.stock)||b.stock<0||b.stock>1000000)err('Ürün adı, boy, fiyat ve stok bilgilerini kontrol edin.');if(b.id){if(!Number.isInteger(b.expectedStock)||!Number.isInteger(b.expectedPrice)||!Number.isInteger(b.expectedActive))err('Ürün bilgilerini yenileyin.',409);const result=await db.prepare('UPDATE products SET name=?,category=?,size=?,price=?,stock=?,active=? WHERE id=? AND stock=? AND price=? AND active=?').bind(name,category,size,b.price,b.stock,b.active===0?0:1,id,b.expectedStock,b.expectedPrice,b.expectedActive).run();if(!result.meta.changes)err('Ürün veya stok değişti. Sayfayı yenileyip tekrar düzenleyin.',409);}else await db.prepare('INSERT INTO products (id,name,category,size,price,stock,active) VALUES (?,?,?,?,?,?,?)').bind(id,name,category,size,b.price,b.stock,b.active===0?0:1).run();return json({ok:true});}
  if(p==='/api/admin/setup'&&method==='GET'){
-  const v=await db.prepare('SELECT company,authorized_name,setup_complete FROM settings WHERE id=1').first();
-  return json({complete:v.setup_complete===1,company:v.company,contact:v.authorized_name});
+  const v=await db.prepare('SELECT company,authorized_name,legal_title,business_address,phone,setup_complete FROM settings WHERE id=1').first();
+  return json({complete:v.setup_complete===1,company:v.company,contact:v.authorized_name,legalTitle:v.legal_title,businessAddress:v.business_address,phone:v.phone});
  }
  if(p==='/api/admin/setup'&&method==='POST'){
-  const b=await request.json(),company=text(b.company,100),contact=text(b.contact,100);
-  if(company.length<2||contact.length<2)err('Şirket adını ve yetkili kişinin adını girin.');
-  const r=await db.prepare('UPDATE settings SET company=?, authorized_name=?, setup_complete=1 WHERE id=1 AND setup_complete=0').bind(company,contact).run();
+  const b=await request.json(),company=text(b.company,100),contact=text(b.contact,100),legalTitle=text(b.legalTitle,160),phone=text(b.phone,30),businessAddress=text(b.businessAddress,250);
+  if(company.length<2||contact.length<2||legalTitle.length<2)err('Şirket adı, ticari unvan ve yetkili kişinin adı zorunludur.');
+  const r=await db.prepare('UPDATE settings SET company=?, authorized_name=?, legal_title=?, phone=COALESCE(?,phone), business_address=?, setup_complete=1 WHERE id=1 AND setup_complete=0').bind(company,contact,legalTitle,phone||null,businessAddress).run();
   if(!r.meta.changes)err('Şirket kurulumu zaten tamamlandı. Şirket ayarlarından düzenleyebilirsiniz.',409);
   return json({ok:true});
  }
- if(p==='/api/admin/settings'&&method==='POST'){const b=await request.json();if(!text(b.company,100)||!text(b.regions,1000))err('Şirket adı ve en az bir hizmet bölgesi gerekli.');await db.prepare('UPDATE settings SET company=?,phone=?,regions=?,notice=?,authorized_name=COALESCE(?,authorized_name) WHERE id=1').bind(text(b.company,100),text(b.phone,30),text(b.regions,1000),text(b.notice,800),text(b.contact,100)||null).run();return json({ok:true});}
+ if(p==='/api/admin/settings'&&method==='POST'){const b=await request.json();if(!text(b.company,100)||!text(b.regions,1000))err('Şirket adı ve en az bir hizmet bölgesi gerekli.');await db.prepare('UPDATE settings SET company=?,phone=?,regions=?,notice=?,authorized_name=COALESCE(?,authorized_name),legal_title=COALESCE(?,legal_title),business_address=COALESCE(?,business_address) WHERE id=1').bind(text(b.company,100),text(b.phone,30),text(b.regions,1000),text(b.notice,800),text(b.contact,100)||null,typeof b.legalTitle==='string'?text(b.legalTitle,160):null,typeof b.businessAddress==='string'?text(b.businessAddress,250):null).run();return json({ok:true});}
  return json({error:'İşlem bulunamadı.'},404);
 }
 const pagesOrigin='https://trocki59-byte.github.io';
