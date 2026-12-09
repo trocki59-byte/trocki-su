@@ -43,4 +43,17 @@ async function api(request,env,url){
  if(p==='/api/admin/settings'&&method==='POST'){const b=await request.json();if(!text(b.company,100)||!text(b.regions,1000))err('Şirket adı ve en az bir hizmet bölgesi gerekli.');await db.prepare('UPDATE settings SET company=?,phone=?,regions=?,notice=? WHERE id=1').bind(text(b.company,100),text(b.phone,30),text(b.regions,1000),text(b.notice,800)).run();return json({ok:true});}
  return json({error:'İşlem bulunamadı.'},404);
 }
-export default {async fetch(request,env){const url=new URL(request.url);try{if(url.pathname.startsWith('/api/')){if(request.method!=='GET'&&request.headers.get('origin')&&request.headers.get('origin')!==url.origin)return json({error:'İstek kaynağı geçersiz.'},403);if(Number(request.headers.get('content-length')||0)>16000)return json({error:'İstek çok büyük.'},413);return await api(request,env,url);}return new Response(page,{headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer','content-security-policy':"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'self'"}});}catch(e){return json({error:e.status?e.message:'İşlem tamamlanamadı. Lütfen yeniden deneyin.'},e.status||500);}}};
+const pagesOrigin='https://trocki59-byte.github.io';
+export default {async fetch(request,env){
+ const url=new URL(request.url),origin=request.headers.get('origin');
+ const cors=response=>{if(origin===pagesOrigin){response.headers.set('access-control-allow-origin',pagesOrigin);response.headers.set('vary','Origin');response.headers.set('access-control-allow-methods','GET, POST, PATCH, OPTIONS');response.headers.set('access-control-allow-headers','content-type, x-staff-key');}return response};
+ try{
+  if(url.pathname.startsWith('/api/')){
+   if(origin&&origin!==url.origin&&origin!==pagesOrigin)return json({error:'İstek kaynağı geçersiz.'},403);
+   if(request.method==='OPTIONS')return cors(new Response(null,{status:204}));
+   if(Number(request.headers.get('content-length')||0)>16000)return cors(json({error:'İstek çok büyük.'},413));
+   return cors(await api(request,env,url));
+  }
+  return new Response(page,{headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer','content-security-policy':"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'self'"}});
+ }catch(e){return cors(json({error:e.status?e.message:'İşlem tamamlanamadı. Lütfen yeniden deneyin.'},e.status||500));}
+}};
