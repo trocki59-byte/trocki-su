@@ -1,6 +1,6 @@
-# UĞUR SU
+# TROÇKİ SU
 
-Sultan Su için mobil uyumlu sipariş, şirket yönetimi ve dağıtım uygulaması.
+Su satıcıları için mobil uyumlu sipariş, şirket yönetimi ve dağıtım uygulaması.
 
 [Uygulamayı aç](https://ugur-su-siparis.trocki59.chatgpt.site/) · [Şirket paneli](https://ugur-su-siparis.trocki59.chatgpt.site/#admin) · [Dağıtıcı ekranı](https://ugur-su-siparis.trocki59.chatgpt.site/#driver)
 
@@ -12,7 +12,7 @@ Sultan Su için mobil uyumlu sipariş, şirket yönetimi ve dağıtım uygulamas
 - Açık/koyu tema: üst menüdeki ay/güneş düğmesiyle geçiş, cihaz temasını başlangıçta kullanma ve seçimi hatırlama.
 - Kalıcı D1 veritabanı, atomik stok düşümü, çift gönderim koruması ve sunucuda fiyat hesaplama.
 
-Ürünler, paketler, fiyatlar ve hizmet bölgeleri örnektir. Resmi Sultan Su kataloğu olarak kabul edilmemelidir. Gerçek satış öncesinde şirket panelinden doğrulanıp güncellenmelidir. Damacana depozitosu otomatik hesaplanmaz. Kapıda kart bir ödeme tercihidir; çevrimiçi tahsilat yapılmaz.
+Ürünler, paketler, fiyatlar ve hizmet bölgeleri örnektir. Herhangi bir markanın resmî kataloğu olarak kabul edilmemelidir. Gerçek satış öncesinde şirket panelinden doğrulanıp güncellenmelidir. Damacana depozitosu otomatik hesaplanmaz. Kapıda kart bir ödeme tercihidir; çevrimiçi tahsilat yapılmaz.
 
 ## Yerel çalıştırma
 

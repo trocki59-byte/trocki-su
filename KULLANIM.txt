@@ -1,4 +1,4 @@
-UĞUR SU — Sultan Su sipariş ve dağıtım
+TROÇKİ SU — Su siparişi ve dağıtım
 
 Node.js 22.13 veya üzeri gerekir. Harici paket kurulumu gerekmez.
 

@@ -6,7 +6,7 @@ const statuses=['Alındı','Hazırlanıyor','Yolda','Teslim edildi'];
 const json=(x,status=200)=>new Response(JSON.stringify(x),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'}});
 const err=(message,status=400)=>{throw Object.assign(new Error(message),{status})};
 const text=(v,max=500)=>typeof v==='string'?v.trim().slice(0,max):'';
-async function seed(db){await db.batch([...defaults.map(p=>db.prepare('INSERT OR IGNORE INTO products (id,name,category,size,price,stock) VALUES (?,?,?,?,?,?)').bind(...p)),db.prepare('INSERT OR IGNORE INTO settings (id,company,phone,regions,notice) VALUES (1,?,?,?,?)').bind('UĞUR SU','','Merkez','Örnek katalog ve fiyatlar. Gerçek satış öncesinde şirket tarafından güncellenmelidir.')]);}
+async function seed(db){await db.batch([...defaults.map(p=>db.prepare('INSERT OR IGNORE INTO products (id,name,category,size,price,stock) VALUES (?,?,?,?,?,?)').bind(...p)),db.prepare('INSERT OR IGNORE INTO settings (id,company,phone,regions,notice) VALUES (1,?,?,?,?)').bind('','','Merkez','Örnek katalog ve fiyatlar. Gerçek satış öncesinde şirket tarafından güncellenmelidir.')]);}
 async function staff(request,env){
  const key=request.headers.get('x-staff-key');
  if(key&&env.ADMIN_KEY&&key===env.ADMIN_KEY)return 'admin';
@@ -24,7 +24,7 @@ async function api(request,env,url){
  await seed(db);
  if(p.startsWith('/api/admin')||p.startsWith('/api/driver')||p==='/api/session'){if(!role)err('Personel şifresi geçersiz.',401);if(p.startsWith('/api/admin')&&role!=='admin')err('Bu işlem şirket yetkisi gerektirir.',403);}
  if(p==='/api/session')return json({role});
- if(p==='/api/catalog')return json({products:(await db.prepare('SELECT * FROM products WHERE active=1 ORDER BY rowid').all()).results,settings:await db.prepare('SELECT company,phone,regions,notice FROM settings WHERE id=1').first()});
+ if(p==='/api/catalog')return json({products:(await db.prepare('SELECT * FROM products WHERE active=1 ORDER BY rowid').all()).results,settings:await db.prepare("SELECT CASE WHEN setup_complete=1 THEN company ELSE '' END AS company,phone,regions,notice FROM settings WHERE id=1").first()});
  if(p==='/api/orders'&&method==='POST'){
  const member=await getMember(request,db);if(!member)err('Sipariş için müşteri hesabınıza giriş yapın.',401);
  const b=await request.json();if(!/^[0-9a-f-]{36}$/i.test(b.requestId||''))err('Sipariş anahtarı geçersiz.');
