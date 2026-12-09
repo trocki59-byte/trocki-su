@@ -1,4 +1,11 @@
 import {mkdirSync,copyFileSync,cpSync,readFileSync,writeFileSync} from 'node:fs';
 mkdirSync('dist/server',{recursive:true});mkdirSync('dist/.openai',{recursive:true});
-writeFileSync('dist/server/index.js',readFileSync('worker/ui.js','utf8').replace('export const page','const page')+'\n'+readFileSync('worker/index.js','utf8').replace("import {page} from './ui.js';",''));copyFileSync('.openai/hosting.json','dist/.openai/hosting.json');
+const map=JSON.parse(readFileSync('worker/cerkezkoy-map.json','utf8'));
+const location=readFileSync('worker/location.js','utf8').replace(/^export /gm,'');
+const memberClient=readFileSync('worker/member-client.js','utf8').replace(/^export /gm,'');
+const memberApi=readFileSync('worker/member-api.js','utf8').replace(/^export /gm,'');
+const ui=readFileSync('worker/ui.js','utf8').replace(/^import .*\n/gm,'').replace('export const page','const page');
+const worker=readFileSync('worker/index.js','utf8').replace(/^import .*\n/gm,'');
+writeFileSync('dist/server/index.js','const cerkezkoyMap='+JSON.stringify(map)+';\n'+location+'\n'+memberClient+'\n'+memberApi+'\n'+ui+'\n'+worker);
+copyFileSync('.openai/hosting.json','dist/.openai/hosting.json');
 cpSync('drizzle','dist/.openai/drizzle',{recursive:true});console.log('Worker and schema packaged.');

@@ -6,7 +6,7 @@ Sultan Su için mobil uyumlu sipariş, şirket yönetimi ve dağıtım uygulamas
 
 ## Özellikler
 
-- Müşteri: ürünler, sepet, misafir siparişi, adres ve kapıda nakit/kart tercihi, gizli bağlantıyla sipariş takibi.
+- Müşteri: ürünler, sepet, üyelik, adres ve kapıda nakit/kart tercihi, gizli bağlantıyla sipariş takibi.
 - Şirket: ürün/fiyat/stok düzenleme, sipariş listesi, dağıtıcı atama, şirket bilgileri ve hizmet bölgeleri.
 - Dağıtım ekibi: atanan siparişler, harita bağlantısı, Yolda ve Teslim edildi güncellemeleri.
 - Açık/koyu tema: üst menüdeki ay/güneş düğmesiyle geçiş, cihaz temasını başlangıçta kullanma ve seçimi hatırlama.
@@ -46,3 +46,15 @@ Yayın için `DB` adlı D1 bağlaması, `ADMIN_KEY` ve `DRIVER_KEY` adlı sunucu
 - `drizzle/`: veritabanı şeması.
 - `scripts/`: önizleme, testler, derleme ve doğrulama.
 - `.github/workflows/check.yml`: GitHub üzerinde otomatik kontroller.
+
+
+### Çerkezköy adres önerisi
+
+Sepette **Konumumu kullan** düğmesi tarayıcıdan izin ister. Konum, tarayıcıda yerel harita verisiyle karşılaştırılır; koordinatlar uygulama sunucusuna veya bir harita hizmetine gönderilmez. Sonuç tahminidir; kullanıcı onaylamadan adres alanına yazılmaz. Bina, kat ve daire elle girilir. Bu özellik şirketin hizmet bölgelerini değiştirmez.
+
+Harita verisi © [OpenStreetMap katkıcıları](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Türetilmiş veri `worker/cerkezkoy-map.json` dosyasında ve yayında `/cerkezkoy-map.json` yolunda indirilebilir (GitHub Pages için proje köküne göre).
+
+
+### Müşteri üyeliği
+
+Katalog herkese açıktır. Yeni sipariş için müşteri hesabı zorunludur. Hesap, önceki siparişleri ve en son verilen siparişin teslimat bilgilerini gösterir; sonraki sepette bu bilgiler doldurulur ve düzenlenebilir. Eski misafir siparişleri otomatik olarak hiçbir üyeye bağlanmaz. Kullanıcı adı ve şifre ile giriş yapılır; şifre kaybolursa kayıt sırasında verilen tek kullanımlık kurtarma kodu kullanılır. SMS/e-posta gönderilmez. `0001_customer_members` şema güncellemesi verileri silmeden üyeliği ekler.

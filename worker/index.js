@@ -1,4 +1,6 @@
+import { getMember, memberApi } from './member-api.js';
 import {page} from './ui.js';
+import cerkezkoyMap from './cerkezkoy-map.json' with { type: 'json' };
 const defaults=[['p19','Sultan Damacana','Damacana','19 L',10000,100],['pglass','Sultan Cam Damacana','Damacana','19 L cam',18000,30],['p05','Sultan Doğal Kaynak Suyu','Pet şişe','0,5 L · 12 adet',6000,80],['p15','Sultan Doğal Kaynak Suyu','Pet şişe','1,5 L · 6 adet',6000,80],['p5','Sultan Doğal Kaynak Suyu','Pet şişe','5 L',4500,80],['p10','Sultan Doğal Kaynak Suyu','Pet şişe','10 L',6500,50],['pglasssmall','Sultan Cam Şişe','Cam şişe','330 ml · 12 adet',15000,30]];
 const statuses=['Alındı','Hazırlanıyor','Yolda','Teslim edildi'];
 const json=(x,status=200)=>new Response(JSON.stringify(x),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'}});
@@ -8,13 +10,16 @@ async function seed(db){await db.batch([...defaults.map(p=>db.prepare('INSERT OR
 function staff(request,env){const key=request.headers.get('x-staff-key');return key&&env.ADMIN_KEY&&key===env.ADMIN_KEY?'admin':key&&env.DRIVER_KEY&&key===env.DRIVER_KEY?'driver':null;}
 async function api(request,env,url){
  const db=env.DB;if(!db)return json({error:'Veritabanı bağlantısı henüz hazır değil.'},503);
- await seed(db);const p=url.pathname,method=request.method,role=staff(request,env);
+ const p=url.pathname,method=request.method,role=staff(request,env);
+ if(p.startsWith('/api/member/'))return memberApi(request,db,p,json,err);
+ await seed(db);
  if(p.startsWith('/api/admin')||p.startsWith('/api/driver')||p==='/api/session'){if(!role)err('Personel şifresi geçersiz.',401);if(p.startsWith('/api/admin')&&role!=='admin')err('Bu işlem şirket yetkisi gerektirir.',403);}
  if(p==='/api/session')return json({role});
  if(p==='/api/catalog')return json({products:(await db.prepare('SELECT * FROM products WHERE active=1 ORDER BY rowid').all()).results,settings:await db.prepare('SELECT * FROM settings WHERE id=1').first()});
  if(p==='/api/orders'&&method==='POST'){
+ const member=await getMember(request,db);if(!member)err('Sipariş için müşteri hesabınıza giriş yapın.',401);
  const b=await request.json();if(!/^[0-9a-f-]{36}$/i.test(b.requestId||''))err('Sipariş anahtarı geçersiz.');
- const prior=await db.prepare('SELECT id,token,total FROM orders WHERE request_id=?').bind(b.requestId).first();if(prior)return json({...prior,total:prior.total/100});
+ const prior=await db.prepare('SELECT id,token,total,customer_id FROM orders WHERE request_id=?').bind(b.requestId).first();if(prior){if(prior.customer_id!==member.id)err('Sipariş anahtarı başka bir siparişe ait.',409);return json({id:prior.id,token:prior.token,total:prior.total/100});}
  const name=text(b.name,100),phone=text(b.phone,30).replace(/\D/g,''),address=text(b.address,600),region=text(b.region,100),note=text(b.note,500);
  if(name.length<2||address.length<10||!region)err('Adınızı ve açık teslimat adresinizi doldurun.');
  if(!/^(?:0?5\d{9}|905\d{9})$/.test(phone))err('Geçerli bir cep telefonu girin (05xx xxx xx xx).');
@@ -25,11 +30,11 @@ async function api(request,env,url){
  for(const line of b.items){if(!Number.isInteger(line.qty)||line.qty<1||line.qty>99||seen.has(line.id))err('Ürün adedi geçersiz.');seen.add(line.id);const product=await db.prepare('SELECT * FROM products WHERE id=? AND active=1').bind(line.id).first();if(!product||product.stock<line.qty)err('Ürün stokta yok veya seçilen adet stoktan fazla.');items.push({id:product.id,name:product.name,size:product.size,qty:line.qty,price:product.price});total+=product.price*line.qty;}
  const id=crypto.randomUUID(),token=crypto.randomUUID()+crypto.randomUUID();
  const updates=items.map(i=>db.prepare('UPDATE products SET stock=CASE WHEN stock>=? AND active=1 AND price=? THEN stock-? ELSE -1 END WHERE id=?').bind(i.qty,i.price,i.qty,i.id));
- try{await db.batch([...updates,db.prepare('INSERT INTO orders (id,token,request_id,name,phone,address,region,payment,note,items,total,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)').bind(id,token,b.requestId,name,phone,address,region,b.payment,note,JSON.stringify(items),total,new Date().toISOString())]);}catch(e){const retry=await db.prepare('SELECT id,token,total FROM orders WHERE request_id=?').bind(b.requestId).first();if(retry)return json({...retry,total:retry.total/100});err('Stok veya fiyat değişti. Sepetinizi yenileyip tekrar deneyin.',409);}
+ try{await db.batch([...updates,db.prepare('INSERT INTO orders (id,token,request_id,name,phone,address,region,payment,note,items,total,created_at,customer_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)').bind(id,token,b.requestId,name,phone,address,region,b.payment,note,JSON.stringify(items),total,new Date().toISOString(),member.id)]);}catch(e){const retry=await db.prepare('SELECT id,token,total,customer_id FROM orders WHERE request_id=?').bind(b.requestId).first();if(retry){if(retry.customer_id!==member.id)err('Sipariş anahtarı başka bir siparişe ait.',409);return json({id:retry.id,token:retry.token,total:retry.total/100});}err('Stok veya fiyat değişti. Sepetinizi yenileyip tekrar deneyin.',409);}
  return json({id,token,total:total/100},201);
  }
  if(p.startsWith('/api/track/')){const row=await db.prepare('SELECT id,status,items,total,created_at,payment FROM orders WHERE id=? AND token=?').bind(p.split('/').pop(),url.searchParams.get('token')||'').first();if(!row)err('Sipariş bulunamadı veya takip anahtarı yanlış.',404);return json(row);}
- if((p==='/api/admin/orders'||p==='/api/driver/orders')&&method==='GET'){const result=await db.prepare(role==='admin'?"SELECT * FROM orders WHERE status<>'Teslim edildi' OR id IN (SELECT id FROM orders WHERE status='Teslim edildi' ORDER BY created_at DESC LIMIT 300) ORDER BY created_at DESC":"SELECT * FROM orders WHERE driver<>'' AND status<>'Teslim edildi' ORDER BY created_at ASC").all();return json(result.results.map(({token,request_id,...o})=>o));}
+ if((p==='/api/admin/orders'||p==='/api/driver/orders')&&method==='GET'){const result=await db.prepare(role==='admin'?"SELECT * FROM orders WHERE status<>'Teslim edildi' OR id IN (SELECT id FROM orders WHERE status='Teslim edildi' ORDER BY created_at DESC LIMIT 300) ORDER BY created_at DESC":"SELECT * FROM orders WHERE driver<>'' AND status<>'Teslim edildi' ORDER BY created_at ASC").all();return json(result.results.map(({token,request_id,customer_id,...o})=>o));}
  if(/^\/api\/(admin|driver)\/orders\//.test(p)&&method==='PATCH'){
  const b=await request.json(),id=p.split('/').pop(),o=await db.prepare('SELECT * FROM orders WHERE id=?').bind(id).first();if(!o)err('Sipariş bulunamadı.',404);
  const status=b.status||o.status,driver=role==='admin'?text(b.driver??o.driver,80):o.driver;
@@ -46,8 +51,9 @@ async function api(request,env,url){
 const pagesOrigin='https://trocki59-byte.github.io';
 export default {async fetch(request,env){
  const url=new URL(request.url),origin=request.headers.get('origin');
- const cors=response=>{if(origin===pagesOrigin){response.headers.set('access-control-allow-origin',pagesOrigin);response.headers.set('vary','Origin');response.headers.set('access-control-allow-methods','GET, POST, PATCH, OPTIONS');response.headers.set('access-control-allow-headers','content-type, x-staff-key');}return response};
+ const cors=response=>{if(origin===pagesOrigin){response.headers.set('access-control-allow-origin',pagesOrigin);response.headers.set('vary','Origin');response.headers.set('access-control-allow-methods','GET, POST, PATCH, OPTIONS');response.headers.set('access-control-allow-headers','content-type, x-staff-key, authorization');}return response};
  try{
+  if(url.pathname==='/cerkezkoy-map.json' && (request.method==='GET'||request.method==='HEAD'))return new Response(request.method==='HEAD'?null:JSON.stringify(cerkezkoyMap),{headers:{'content-type':'application/json; charset=utf-8','cache-control':'public, max-age=3600','x-content-type-options':'nosniff'}});
   if(url.pathname.startsWith('/api/')){
    if(origin&&origin!==url.origin&&origin!==pagesOrigin)return json({error:'İstek kaynağı geçersiz.'},403);
    if(request.method==='OPTIONS')return cors(new Response(null,{status:204}));

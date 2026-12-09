@@ -5,7 +5,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "start": "node scripts/preview.mjs",
-    "test": "node --test worker/api.test.mjs scripts/theme.test.mjs",
+    "test": "node --test worker/api.test.mjs worker/location.test.mjs scripts/theme.test.mjs scripts/cors.test.mjs",
     "validate": "node scripts/validate-artifact.mjs"
   }
 }
