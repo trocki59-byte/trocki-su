@@ -1,3 +1,4 @@
+import {bindAddressDirectory, directoryControls, mergeAddress} from './address-directory.mjs';
 import {extras} from './company-extras.mjs';
 import {page} from '../worker/ui.js';
 
@@ -10,6 +11,9 @@ export const customerPage=page.replace(header,header.replace(staffButtons,''))
  .replace(/\+\(account\.isOwner\?.*?\)\+/,"+")
  .replace("function setView(v){","function setView(v){if(!['shop','cart','track','account'].includes(v))v='shop';")
  .replace("else if(view==='admin'||view==='driver')staff();",'')
+ .replace('<div class="field"><label for="address">Açık adres',directoryControls+'<div class="field"><label for="address">Açık adres')
+ .replace("bindLocationForm($('#checkout'));","bindLocationForm($('#checkout'));bindAddressDirectory($('#checkout'));")
+ .replace('function basket(){',mergeAddress.toString()+'\n'+bindAddressDirectory.toString()+'\nfunction basket(){')
  .replace(/async function staff\(\)[\s\S]*?(?=document\.addEventListener\('click')/,'');
 function separateStaff(view,title){
  const nav='<nav aria-label="Personel menüsü"><details id="entry-menu" hidden><summary>Menü</summary></details></nav>';

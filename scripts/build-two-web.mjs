@@ -1,3 +1,5 @@
+import {streetDirectory} from './address-directory.mjs';
+import cerkezkoy from '../worker/cerkezkoy-map.json' with {type:'json'};
 import {createHash} from 'node:crypto';
 import {mkdirSync,writeFileSync,copyFileSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -19,7 +21,7 @@ export function buildWeb({root,api,customer}) {
   const csp="default-src 'none'; script-src "+hashes.join(' ')+"; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' "+apiURL+"; base-uri 'none'; form-action 'self'";
   html=html.replace('<meta charset="utf-8">','<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="'+csp+'">');
   writeFileSync(resolve(out,'index.html'),html);writeFileSync(resolve(out,'.nojekyll'),'');
-  if(name==='musteri')copyFileSync(fileURLToPath(new URL('../worker/cerkezkoy-map.json',import.meta.url)),resolve(out,'cerkezkoy-map.json'));
+  if(name==='musteri'){copyFileSync(fileURLToPath(new URL('../worker/cerkezkoy-map.json',import.meta.url)),resolve(out,'cerkezkoy-map.json'));writeFileSync(resolve(out,'cerkezkoy-addresses.json'),JSON.stringify(streetDirectory(cerkezkoy)));}
  }
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
