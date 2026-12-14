@@ -84,7 +84,7 @@ test('report body renders order details, correct total and empty explanation',()
 test('collection is independent of delivery, uses actual method and cannot be double-counted',async()=>{
  const {e,c,p,u}=await fixture(),o=await data(e,'/orders','POST',order(c,p));
  assert.equal((await call(e,'/collections','POST',{order_id:o.id,method:'Nakit'})).status,409);
- assert.equal((await data(e,'/collections?kind=pending')).length,0);
+ const unpaid=await data(e,'/collections?kind=pending');assert.equal(unpaid.length,1);assert.equal(unpaid[0].status,'Yeni');assert.equal(unpaid[0].total,25000);const openStats=await data(e,'/stats');assert.equal(openStats.pending_collection_total,25000);assert.equal(openStats.today_collected_total,0);
  for(const status of ['Hazırlanıyor','Dağıtımda','Teslim edildi']){const before=(await data(e,'/orders')).find(x=>x.id===o.id);await data(e,'/orders/'+o.id,'PATCH',{status,version:before.version,driver_id:u.id})}
  let s=await data(e,'/stats');assert.equal(s.today_total,25000);assert.equal(s.today_collected_total,0);assert.equal(s.pending_collection_total,25000);
  const pending=await data(e,'/collections?kind=pending');assert.equal(pending.length,1);assert.equal(pending[0].total,25000);
@@ -105,4 +105,11 @@ test('collections enforce role and authenticated access',async()=>{
 });
 test('dashboard provides separate received and pending collection controls, not delivery amount',()=>{
  const s=page.slice(page.indexOf('function dashboard('),page.indexOf('function customers('));assert.match(s,/<button[^>]*data-nav="collection-today"/);assert.match(s,/<button[^>]*data-nav="collections"/);assert.ok(s.includes('stats.today_collected_total'));assert.ok(s.includes('stats.pending_collection_total'));assert.ok(page.includes('Tahsilatı kaydet'));
+});
+test('pending collection cards display active order status and only enable collection after delivery',()=>{
+ const start=page.indexOf('function collectionBody('),end=page.indexOf('async function collectionView(',start);assert.ok(start>0&&end>start);
+ const render=runInNewContext(page.slice(start,end)+';collectionBody',{esc:s=>String(s??''),money:n=>'TL '+n,date:s=>s||'',badge:s=>s,empty:()=>''});
+ const o={order_id:'test-order',customer_name:'Test',items:'[]',total:33200,payment_preference:'Nakit',created_at:'2026-12-14T11:00:00Z',delivered_at:null,driver_name:'',status:'Yeni'};
+ const active=render('pending',[o]);assert.ok(active.includes('Yeni'));assert.ok(active.includes('TL 33200'));assert.ok(!active.includes('data-action="collection-record"'));assert.ok(active.includes('Teslimat tamamlanınca'));
+ const done=render('pending',[{...o,status:'Teslim edildi',delivered_at:'2026-12-14T11:01:00Z'}]);assert.ok(done.includes('data-action="collection-record"'));
 });
