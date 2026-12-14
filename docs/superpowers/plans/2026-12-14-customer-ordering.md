@@ -1,0 +1,8 @@
+# Customer ordering and company notifications
+**Goal:** Separate public customer web app at /musteri/ for independently registered customers to select products and submit orders into the existing company database.
+**Architecture:** Keep company application and data unchanged. Separate member credentials and sessions; add nullable member/order notification columns. Reuse transactional stock and price validation. Existing staff orders use legacy source; online orders have channel Online. Company notification badge uses authenticated unread online orders, checks in background while page is open, and offers notification permission on supported browsers. Customer account/ordering API never returns another customer's records or staff data.
+**Constraints:** No paid SMS, no electronic charge, no production test order. Customer phone is the login identifier, unverified; password minimum 8 characters; no automatic merging with pre-existing manual customer records. Existing customer and order records preserved. User has separate GitHub links for manager and customer.
+- [x] First write failing tests for membership, isolation, stock/order validation, unread notification, duplicate idempotency, staff permissions.
+- [x] Add schema-only migrations, customer API and shared transactional order logic. Test against SQLite.
+- [x] Build responsive customer product, basket, signup/login/history views. Use the existing photo catalog. Customer order uses stored delivery address. Add company online channel and polling notifications.
+- [ ] Verify static builds, all tests, end-to-end through isolated database (not production real orders), then deploy existing Site and GitHub Pages. Verify live customer public endpoint and company data read-only.

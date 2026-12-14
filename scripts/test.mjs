@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import worker from '../worker/index.js';
 import {page} from '../worker/ui.js';
 import {runInNewContext} from 'node:vm';
-function setup(){const sqlite=new DatabaseSync(':memory:');sqlite.exec(readFileSync(new URL('../drizzle/0000_init.sql',import.meta.url),'utf8'));sqlite.exec(readFileSync(new URL('../drizzle/0001_collections.sql',import.meta.url),'utf8'));const DB={prepare(sql){return {args:[],bind(...a){this.args=a;return this},async first(){return sqlite.prepare(sql).get(...this.args)||null},async all(){return {results:sqlite.prepare(sql).all(...this.args)}},async run(){const r=sqlite.prepare(sql).run(...this.args);return {meta:{changes:r.changes}}}}},async batch(list){sqlite.exec('BEGIN');try{const out=[];for(const s of list)out.push(await s.run());sqlite.exec('COMMIT');return out}catch(e){sqlite.exec('ROLLBACK');throw e}}};return {DB,ADMIN_KEY:'root-test-secret',sqlite}}
+function setup(){const sqlite=new DatabaseSync(':memory:');sqlite.exec(readFileSync(new URL('../drizzle/0000_init.sql',import.meta.url),'utf8'));sqlite.exec(readFileSync(new URL('../drizzle/0001_collections.sql',import.meta.url),'utf8'));sqlite.exec(readFileSync(new URL('../drizzle/0002_customer_orders.sql',import.meta.url),'utf8'));const DB={prepare(sql){return {args:[],bind(...a){this.args=a;return this},async first(){return sqlite.prepare(sql).get(...this.args)||null},async all(){return {results:sqlite.prepare(sql).all(...this.args)}},async run(){const r=sqlite.prepare(sql).run(...this.args);return {meta:{changes:r.changes}}}}},async batch(list){sqlite.exec('BEGIN');try{const out=[];for(const s of list)out.push(await s.run());sqlite.exec('COMMIT');return out}catch(e){sqlite.exec('ROLLBACK');throw e}}};return {DB,ADMIN_KEY:'root-test-secret',sqlite}}
 async function call(e,path,method='GET',body,token='root-test-secret'){return worker.fetch(new Request('https://api.example/api'+path,{method,headers:{'content-type':'application/json',...(token?{'x-staff-key':token}:{})},body:body?JSON.stringify(body):undefined}),e)}
 async function data(e,path,method,body,token){const r=await call(e,path,method,body,token);const d=await r.json();assert.ok(r.ok,JSON.stringify(d));return d}
 async function fixture(){const e=setup();await data(e,'/company','POST',{name:'Deneme Dağıtım',phone:'02121234567',address:'Deneme merkez adresi',regions:'Merkez'});const c=await data(e,'/customers','POST',{name:'Müşteri A',phone:'05321234567',address:'Deneme Sokak No 12 Daire 4',region:'Merkez'});const b=await data(e,'/brands','POST',{name:'Deneme Su'});const p=await data(e,'/products','POST',{brand_id:b.id,name:'Damacana',size:'19 L',price:12500,stock:5});const u=await data(e,'/staff','POST',{name:'Dağıtıcı A',username:'dagitici1',role:'driver',phone:'05321234568',password:'DenemeParola123!'});return {e,c,p,u}}
@@ -126,4 +126,53 @@ test('unassigned order may be explicitly delivered by business and then collecte
  const pending=await data(e,'/collections?kind=pending');assert.equal(pending[0].status,'Teslim edildi');assert.equal(pending[0].driver_name,'İşletme teslimatı');assert.equal((await data(e,'/stats')).today_collected_total,0);
  await data(e,'/collections','POST',{order_id:o.id,method:'Nakit'});assert.equal((await data(e,'/stats')).today_collected_total,o.total);
  const assigned=await data(e,'/orders','POST',{...order(c,p),items:[{product_id:p.id,qty:1}]});await data(e,'/orders/'+assigned.id,'PATCH',{status:'Hazırlanıyor',driver_id:u.id,version:assigned.version});const a=(await data(e,'/orders')).find(x=>x.id===assigned.id);assert.equal((await call(e,'/orders/'+a.id,'PATCH',{status:'Teslim edildi',self_delivery:true,version:a.version})).status,409);
+});
+const memberPayload=(name,phone)=>({first_name:name,last_name:'Deneme',phone,address:'Deneme Mahallesi, Test Sokak No 12',region:'Merkez',password:'SuDeneme123!'});
+async function customerCall(e,path,method='GET',body,token=''){return worker.fetch(new Request('https://api.example/api/customer'+path,{method,headers:{'content-type':'application/json',...(token?{'x-customer-key':token}:{})},body:body?JSON.stringify(body):undefined}),e)}
+async function customerData(e,path,method,body,token){const r=await customerCall(e,path,method,body,token);const d=await r.json();assert.ok(r.ok,JSON.stringify(d));return d}
+test('separate customer members order from the live catalog and issue persistent company notifications',async()=>{
+ const {e,p}=await fixture();const cat=await customerData(e,'/catalog');assert.equal(cat.company.name,'Deneme Dağıtım');assert.equal(cat.products[0].id,p.id);assert.equal(cat.products[0].available,1);assert.ok(!('stock' in cat.products[0]));assert.ok(!('version' in cat.products[0]));
+ const a=await customerData(e,'/signup','POST',memberPayload('Birinci','05321110001'));const b=await customerData(e,'/signup','POST',memberPayload('İkinci','05321110002'));assert.notEqual(a.token,b.token);
+ assert.equal((await customerCall(e,'/signup','POST',memberPayload('Başka','05321110001'))).status,409);
+ assert.equal((await customerCall(e,'/login','POST',{phone:'05321110001',password:'wrong-password'})).status,401);
+ const login=await customerData(e,'/login','POST',{phone:'05321110001',password:'SuDeneme123!'});assert.equal(login.member.first_name,'Birinci');assert.ok(!('password_hash' in login.member));
+ assert.equal((await customerCall(e,'/orders','GET',null,'')).status,401);
+ assert.equal((await call(e,'/orders','GET',null,a.token)).status,401);
+ const req={request_id:crypto.randomUUID(),payment:'Nakit',items:[{product_id:p.id,qty:2,price:1}],customer_id:b.member.customer_id,source:'WhatsApp'};
+ const orderA=await customerData(e,'/orders','POST',req,a.token);assert.equal(orderA.total,25000);assert.equal(orderA.status,'Yeni');
+ const duplicate=await customerData(e,'/orders','POST',req,a.token);assert.equal(duplicate.id,orderA.id);
+ const hist=await customerData(e,'/orders','GET',null,a.token);assert.equal(hist.length,1);assert.equal(hist[0].id,orderA.id);assert.ok(!('phone' in hist[0]));assert.ok(!('created_by' in hist[0]));
+ assert.equal((await customerData(e,'/orders','GET',null,b.token)).length,0);
+ assert.equal((await customerCall(e,'/orders','POST',{...req,request_id:crypto.randomUUID(),items:[{product_id:p.id,qty:999}]},b.token)).status,400);
+ const companyOrders=await data(e,'/orders');assert.equal(companyOrders.length,1);assert.equal(companyOrders[0].id,orderA.id);assert.equal(companyOrders[0].channel,'Online');assert.equal(companyOrders[0].customer_name,'Birinci Deneme');assert.equal((await data(e,'/products'))[0].stock,3);
+ const notifications=await data(e,'/notifications');assert.equal(notifications.count,1);assert.equal(notifications.orders[0].id,orderA.id);
+ assert.equal((await call(e,'/notifications','GET',null,a.token)).status,401);
+ await data(e,'/notifications/read','POST',{order_id:orderA.id});assert.equal((await data(e,'/notifications')).count,0);assert.equal((await data(e,'/orders')).length,1);
+ await customerData(e,'/logout','POST',{},a.token);assert.equal((await customerCall(e,'/orders','GET',null,a.token)).status,401);
+});
+test('customer signup requires real fields, service region and private credentials; manual customer does not grant member access',async()=>{
+ const {e,c}=await fixture();
+ assert.equal((await customerCall(e,'/signup','POST',{...memberPayload('A','05321112222'),first_name:''})).status,400);
+ assert.equal((await customerCall(e,'/signup','POST',{...memberPayload('Deneme','05321112222'),region:'Hizmet dışı'})).status,400);
+ assert.equal((await customerCall(e,'/signup','POST',{...memberPayload('Deneme','05321112222'),password:'1234'})).status,400);
+ const m=await customerData(e,'/signup','POST',{...memberPayload('Müşteri','05321112222'),phone:c.phone});
+ assert.notEqual(m.member.customer_id,c.id);assert.equal((await customerData(e,'/orders','GET',null,m.token)).length,0);
+ const updated=await customerData(e,'/me','PATCH',{first_name:'Müşteri',last_name:'Yeni',address:'Yeni Sokak No 22 Kat 1',region:'Merkez'},m.token);assert.equal(updated.address,'Yeni Sokak No 22 Kat 1');assert.equal(updated.phone,c.phone);
+});
+test('customer app and API are separate, browser assets and cross-origin requests are supported',async()=>{
+ const e=setup();
+ const pageResponse=await worker.fetch(new Request('https://api.example/musteri/'),e),html=await pageResponse.text();
+ assert.equal(pageResponse.status,200);assert.ok(html.includes('Suyunuz kapınızda.'));assert.ok(html.includes('Üye ol'));assert.ok(html.includes('Sipariş ver'));assert.ok(html.includes('Siparişlerim'));assert.ok(html.includes('manifest.webmanifest'));
+ assert.ok(!html.includes('Çalışma alanınıza giriş'));assert.ok(html.includes('Sultan Su|'));
+ const manifest=await worker.fetch(new Request('https://api.example/musteri/manifest.webmanifest'),e);assert.equal((await manifest.json()).display,'standalone');
+ const cors=await worker.fetch(new Request('https://api.example/api/customer/orders',{method:'OPTIONS',headers:{origin:'https://trocki59-byte.github.io','access-control-request-headers':'x-customer-key'}}),e);assert.match(cors.headers.get('access-control-allow-headers'),/x-customer-key/);
+ assert.ok(page.includes('Bildirimler'));assert.ok(page.includes('setInterval(()=>pollNotifications(),12000)'));assert.ok(page.includes('data-action="notification-read"'));assert.ok(page.includes('<option>Online</option>'));
+});
+test('customer checkout rejects a stale displayed total and stock remains unchanged; online source survives report',async()=>{
+ const {e,p}=await fixture(),m=await customerData(e,'/signup','POST',memberPayload('Üye','05321115555'));
+ const req={request_id:crypto.randomUUID(),payment:'Nakit',items:[{product_id:p.id,qty:1}],expected_total:100};
+ assert.equal((await customerCall(e,'/orders','POST',req,m.token)).status,409);assert.equal((await data(e,'/products'))[0].stock,5);assert.equal((await data(e,'/notifications')).count,0);
+ await customerData(e,'/orders','POST',{...req,expected_total:12500},m.token);
+ assert.equal((await data(e,'/reports?kind=today'))[0].channel,'Online');assert.equal((await data(e,'/notifications')).count,1);
+ assert.equal((await call(e,'/notifications','GET',null,m.token)).status,401);
 });

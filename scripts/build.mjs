@@ -2,9 +2,10 @@ import {mkdirSync,readFileSync,writeFileSync,copyFileSync,cpSync} from 'node:fs'
 import {Script} from 'node:vm';
 import assert from 'node:assert/strict';
 import {page} from '../worker/ui.js';
-for(const match of page.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g))new Script(match[1]);
+import {customerPage} from '../worker/customer-ui.js';
+for(const html of [page,customerPage])for(const match of html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g))new Script(match[1]);
 assert.ok(page.includes('Troçki Su')&&page.includes('name="viewport"'));
 mkdirSync('dist/server',{recursive:true});mkdirSync('dist/.openai',{recursive:true});
-writeFileSync('dist/server/index.js',readFileSync('worker/ui.js','utf8').replace('export const page','const page')+'\n'+readFileSync('worker/index.js','utf8').replace("import {page} from './ui.js';",''));
+writeFileSync('dist/server/index.js',readFileSync('worker/ui.js','utf8').replace('export const page','const page')+'\n'+readFileSync('worker/customer-ui.js','utf8').replace("import {page} from './ui.js';",'').replaceAll('export const customer','const customer')+'\n'+readFileSync('worker/index.js','utf8').replace("import {page} from './ui.js';",'').replace("import {customerPage,customerIcon,customerManifest} from './customer-ui.js';",''));
 copyFileSync('.openai/hosting.json','dist/.openai/hosting.json');cpSync('drizzle','dist/.openai/drizzle',{recursive:true});
 const module=await import('data:text/javascript;base64,'+Buffer.from(readFileSync('dist/server/index.js')).toString('base64'));assert.equal(typeof module.default.fetch,'function');console.log('Client syntax and Worker build verified.');
