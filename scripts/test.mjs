@@ -113,3 +113,17 @@ test('pending collection cards display active order status and only enable colle
  const active=render('pending',[o]);assert.ok(active.includes('Yeni'));assert.ok(active.includes('TL 33200'));assert.ok(!active.includes('data-action="collection-record"'));assert.ok(active.includes('Teslimat tamamlanınca'));
  const done=render('pending',[{...o,status:'Teslim edildi',delivered_at:'2026-12-14T11:01:00Z'}]);assert.ok(done.includes('data-action="collection-record"'));
 });
+test('unassigned order may be explicitly delivered by business and then collected without driver account',async()=>{
+ const {e,c,p,u}=await fixture();const o=await data(e,'/orders','POST',order(c,p));await data(e,'/orders/'+o.id,'PATCH',{status:'Hazırlanıyor',version:o.version});
+ const prep=(await data(e,'/orders')).find(x=>x.id===o.id);
+ assert.equal((await call(e,'/orders/'+o.id,'PATCH',{status:'Dağıtımda',version:prep.version})).status,400);
+ assert.equal((await call(e,'/orders/'+o.id,'PATCH',{status:'Teslim edildi',version:prep.version})).status,400);
+ assert.equal((await call(e,'/orders/'+o.id,'PATCH',{status:'Teslim edildi',self_delivery:true,version:prep.version-1})).status,409);
+ const driver=await data(e,'/login','POST',{username:'dagitici1',password:'DenemeParola123!'},'');
+ assert.equal((await call(e,'/orders/'+o.id,'PATCH',{status:'Teslim edildi',self_delivery:true,version:prep.version},driver.token)).status,403);
+ await data(e,'/orders/'+o.id,'PATCH',{status:'Teslim edildi',self_delivery:true,version:prep.version});
+ const delivered=(await data(e,'/orders')).find(x=>x.id===o.id);assert.equal(delivered.status,'Teslim edildi');assert.equal(delivered.driver_name,'İşletme teslimatı');assert.ok(delivered.delivered_at);
+ const pending=await data(e,'/collections?kind=pending');assert.equal(pending[0].status,'Teslim edildi');assert.equal(pending[0].driver_name,'İşletme teslimatı');assert.equal((await data(e,'/stats')).today_collected_total,0);
+ await data(e,'/collections','POST',{order_id:o.id,method:'Nakit'});assert.equal((await data(e,'/stats')).today_collected_total,o.total);
+ const assigned=await data(e,'/orders','POST',{...order(c,p),items:[{product_id:p.id,qty:1}]});await data(e,'/orders/'+assigned.id,'PATCH',{status:'Hazırlanıyor',driver_id:u.id,version:assigned.version});const a=(await data(e,'/orders')).find(x=>x.id===assigned.id);assert.equal((await call(e,'/orders/'+a.id,'PATCH',{status:'Teslim edildi',self_delivery:true,version:a.version})).status,409);
+});
