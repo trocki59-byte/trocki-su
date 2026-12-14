@@ -37,7 +37,7 @@ async function api(request,env,url){
  }
  const user=await identify(request,env);
  if(path==='/session')return json({user});
- if(path==='/stats'){sales(user);const day=new Date().toLocaleDateString('en-CA',{timeZone:'Europe/Istanbul'}),start=new Date(day+'T00:00:00+03:00').toISOString(),end=new Date(Date.parse(start)+86400000).toISOString();return json(await db.prepare("SELECT COUNT(CASE WHEN created_at>=? AND created_at<? THEN 1 END) AS today_orders,COUNT(CASE WHEN status='Teslim edildi' AND delivered_at>=? AND delivered_at<? THEN 1 END) AS today_delivered,COALESCE(SUM(CASE WHEN status='Teslim edildi' AND delivered_at>=? AND delivered_at<? THEN total ELSE 0 END),0) AS today_total,COUNT(CASE WHEN status<>'Teslim edildi' THEN 1 END) AS active,COUNT(CASE WHEN status='Dağıtımda' THEN 1 END) AS dispatched FROM orders").bind(start,end,start,end,start,end).first())}
+ if(path==='/stats'){sales(user);const day=new Date().toLocaleDateString('en-CA',{timeZone:'Europe/Istanbul'}),start=new Date(day+'T00:00:00+03:00').toISOString(),end=new Date(Date.parse(start)+86400000).toISOString();const orderStats=await db.prepare("SELECT COUNT(CASE WHEN created_at>=? AND created_at<? THEN 1 END) AS today_orders,COUNT(CASE WHEN status='Teslim edildi' AND delivered_at>=? AND delivered_at<? THEN 1 END) AS today_delivered,COALESCE(SUM(CASE WHEN status='Teslim edildi' AND delivered_at>=? AND delivered_at<? THEN total ELSE 0 END),0) AS today_total,COUNT(CASE WHEN status<>'Teslim edildi' THEN 1 END) AS active,COUNT(CASE WHEN status='Dağıtımda' THEN 1 END) AS dispatched FROM orders").bind(start,end,start,end,start,end).first();const paymentStats=await db.prepare("SELECT (SELECT COUNT(*) FROM collections WHERE collected_at>=? AND collected_at<?) AS today_collected_count,(SELECT COALESCE(SUM(amount),0) FROM collections WHERE collected_at>=? AND collected_at<?) AS today_collected_total,COUNT(*) AS pending_collection_count,COALESCE(SUM(o.total),0) AS pending_collection_total FROM orders o LEFT JOIN collections c ON c.order_id=o.id WHERE o.status='Teslim edildi' AND c.order_id IS NULL").bind(start,end,start,end).first();return json({...orderStats,...paymentStats})}
  if(path==='/reports'&&method==='GET'){
   sales(user);const kind=url.searchParams.get('kind');
   const day=new Date().toLocaleDateString('en-CA',{timeZone:'Europe/Istanbul'}),start=new Date(day+'T00:00:00+03:00').toISOString(),end=new Date(Date.parse(start)+86400000).toISOString();
@@ -45,6 +45,29 @@ async function api(request,env,url){
   if(!Object.hasOwn(filters,kind))fail('Geçersiz rapor türü.');
   const [where,args]=filters[kind];const sql='SELECT o.id,o.customer_name,o.source,o.payment,o.items,o.total,o.status,o.created_at,o.delivered_at,s.name AS driver_name FROM orders o LEFT JOIN staff s ON s.id=o.driver_id WHERE '+where+' ORDER BY '+(kind==='delivered'?'o.delivered_at':'o.created_at')+' DESC,o.id DESC';
   return json((await db.prepare(sql).bind(...args).all()).results);
+ }
+ if(path==='/collections'){
+  sales(user);
+  if(method==='GET'){
+   const kind=url.searchParams.get('kind')||'pending';
+   if(!['pending','today','all'].includes(kind))fail('Geçersiz tahsilat raporu.');
+   const day=new Date().toLocaleDateString('en-CA',{timeZone:'Europe/Istanbul'}),start=new Date(day+'T00:00:00+03:00').toISOString(),end=new Date(Date.parse(start)+86400000).toISOString();
+   const where=kind==='pending'?"o.status='Teslim edildi' AND c.order_id IS NULL":kind==='today'?"c.collected_at>=? AND c.collected_at<?":"c.order_id IS NOT NULL";
+   const sql="SELECT o.id AS order_id,o.customer_name,o.items,o.total,o.payment AS payment_preference,o.created_at,o.delivered_at,s.name AS driver_name,c.amount,c.method,c.collected_at,c.collected_by_name FROM orders o LEFT JOIN collections c ON c.order_id=o.id LEFT JOIN staff s ON s.id=o.driver_id WHERE "+where+" ORDER BY "+(kind==='pending'?'o.delivered_at':'c.collected_at')+" DESC,o.id DESC";
+   return json((await db.prepare(sql).bind(...(kind==='today'?[start,end]:[])).all()).results);
+  }
+  if(method==='POST'){
+   const b=await request.json(),id=str(b.order_id,80);
+   if(!['Nakit','Kart','Havale'].includes(b.method))fail('Gerçek ödeme yöntemini seçin.');
+   const o=await db.prepare('SELECT id,status,total FROM orders WHERE id=?').bind(id).first();
+   if(!o)fail('Sipariş bulunamadı.',404);
+   if(o.status!=='Teslim edildi')fail('Önce siparişi teslim edildi olarak işaretleyin.',409);
+   await db.prepare("INSERT INTO collections (order_id,amount,method,collected_at,collected_by,collected_by_name) SELECT id,total,?,?,?,? FROM orders WHERE id=? AND status='Teslim edildi' ON CONFLICT(order_id) DO NOTHING").bind(b.method,new Date().toISOString(),user.id,user.name,id).run();
+   const saved=await db.prepare('SELECT * FROM collections WHERE order_id=?').bind(id).first();
+   if(!saved)fail('Tahsilat kaydedilemedi.',409);
+   if(saved.method!==b.method)fail('Bu siparişin tahsilatı daha önce farklı yöntemle kaydedildi.',409);
+   return json(saved);
+  }
  }
  if(path==='/logout'&&method==='POST'){await db.prepare('DELETE FROM sessions WHERE token_hash=?').bind(await sha(request.headers.get('x-staff-key')||'')).run();return json({ok:true})}
  await db.prepare('INSERT OR IGNORE INTO company (id) VALUES (1)').run();

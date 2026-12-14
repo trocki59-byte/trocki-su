@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import worker from '../worker/index.js';
 import {page} from '../worker/ui.js';
 import {runInNewContext} from 'node:vm';
-function setup(){const sqlite=new DatabaseSync(':memory:');sqlite.exec(readFileSync(new URL('../drizzle/0000_init.sql',import.meta.url),'utf8'));const DB={prepare(sql){return {args:[],bind(...a){this.args=a;return this},async first(){return sqlite.prepare(sql).get(...this.args)||null},async all(){return {results:sqlite.prepare(sql).all(...this.args)}},async run(){const r=sqlite.prepare(sql).run(...this.args);return {meta:{changes:r.changes}}}}},async batch(list){sqlite.exec('BEGIN');try{const out=[];for(const s of list)out.push(await s.run());sqlite.exec('COMMIT');return out}catch(e){sqlite.exec('ROLLBACK');throw e}}};return {DB,ADMIN_KEY:'root-test-secret',sqlite}}
+function setup(){const sqlite=new DatabaseSync(':memory:');sqlite.exec(readFileSync(new URL('../drizzle/0000_init.sql',import.meta.url),'utf8'));sqlite.exec(readFileSync(new URL('../drizzle/0001_collections.sql',import.meta.url),'utf8'));const DB={prepare(sql){return {args:[],bind(...a){this.args=a;return this},async first(){return sqlite.prepare(sql).get(...this.args)||null},async all(){return {results:sqlite.prepare(sql).all(...this.args)}},async run(){const r=sqlite.prepare(sql).run(...this.args);return {meta:{changes:r.changes}}}}},async batch(list){sqlite.exec('BEGIN');try{const out=[];for(const s of list)out.push(await s.run());sqlite.exec('COMMIT');return out}catch(e){sqlite.exec('ROLLBACK');throw e}}};return {DB,ADMIN_KEY:'root-test-secret',sqlite}}
 async function call(e,path,method='GET',body,token='root-test-secret'){return worker.fetch(new Request('https://api.example/api'+path,{method,headers:{'content-type':'application/json',...(token?{'x-staff-key':token}:{})},body:body?JSON.stringify(body):undefined}),e)}
 async function data(e,path,method,body,token){const r=await call(e,path,method,body,token);const d=await r.json();assert.ok(r.ok,JSON.stringify(d));return d}
 async function fixture(){const e=setup();await data(e,'/company','POST',{name:'Deneme Dağıtım',phone:'02121234567',address:'Deneme merkez adresi',regions:'Merkez'});const c=await data(e,'/customers','POST',{name:'Müşteri A',phone:'05321234567',address:'Deneme Sokak No 12 Daire 4',region:'Merkez'});const b=await data(e,'/brands','POST',{name:'Deneme Su'});const p=await data(e,'/products','POST',{brand_id:b.id,name:'Damacana',size:'19 L',price:12500,stock:5});const u=await data(e,'/staff','POST',{name:'Dağıtıcı A',username:'dagitici1',role:'driver',phone:'05321234568',password:'DenemeParola123!'});return {e,c,p,u}}
@@ -80,4 +80,29 @@ test('report body renders order details, correct total and empty explanation',()
  const rows=[{id:'order-1',customer_name:'Müşteri A',status:'Teslim edildi',created_at:'2026-12-13',delivered_at:'2026-12-14',total:12500,payment:'Nakit',source:'Telefon',driver_name:'Dağıtıcı A',items:'[{"qty":2,"brand_name":"Sultan Su","name":"Damacana","size":"19 L","price":6250}]'}];
  const html=render('delivered',rows);for(const t of ['Müşteri A','TL 12500','2 × Sultan Su Damacana','Dağıtıcı A','2026-12-14','Tahsilat'])assert.ok(html.includes(t),t);
  assert.ok(render('active',[]).includes('Henüz sipariş yok'));
+});
+test('collection is independent of delivery, uses actual method and cannot be double-counted',async()=>{
+ const {e,c,p,u}=await fixture(),o=await data(e,'/orders','POST',order(c,p));
+ assert.equal((await call(e,'/collections','POST',{order_id:o.id,method:'Nakit'})).status,409);
+ assert.equal((await data(e,'/collections?kind=pending')).length,0);
+ for(const status of ['Hazırlanıyor','Dağıtımda','Teslim edildi']){const before=(await data(e,'/orders')).find(x=>x.id===o.id);await data(e,'/orders/'+o.id,'PATCH',{status,version:before.version,driver_id:u.id})}
+ let s=await data(e,'/stats');assert.equal(s.today_total,25000);assert.equal(s.today_collected_total,0);assert.equal(s.pending_collection_total,25000);
+ const pending=await data(e,'/collections?kind=pending');assert.equal(pending.length,1);assert.equal(pending[0].total,25000);
+ assert.equal((await call(e,'/collections','POST',{order_id:o.id,method:'Yanlış'})).status,400);
+ const collected=await data(e,'/collections','POST',{order_id:o.id,method:'Kart',amount:1});
+ assert.equal(collected.amount,25000);assert.equal(collected.method,'Kart');
+ const repeated=await Promise.all([data(e,'/collections','POST',{order_id:o.id,method:'Kart'}),data(e,'/collections','POST',{order_id:o.id,method:'Kart'})]);assert.ok(repeated.every(x=>x.order_id===o.id));
+ assert.equal((await call(e,'/collections','POST',{order_id:o.id,method:'Nakit'})).status,409);
+ const today=await data(e,'/collections?kind=today'),all=await data(e,'/collections?kind=all');assert.equal(today.length,1);assert.equal(all.length,1);assert.equal(today[0].amount,25000);
+ assert.equal(today[0].customer_name,c.name);assert.equal(today[0].method,'Kart');assert.equal((await data(e,'/collections?kind=pending')).length,0);
+ s=await data(e,'/stats');assert.equal(s.today_total,25000);assert.equal(s.today_collected_total,25000);assert.equal(s.today_collected_count,1);assert.equal(s.pending_collection_total,0);assert.equal(s.pending_collection_count,0);
+ assert.equal((await data(e,'/products'))[0].stock,3);
+});
+test('collections enforce role and authenticated access',async()=>{
+ const {e}=await fixture();assert.equal((await call(e,'/collections?kind=today','GET',null,'')).status,401);assert.equal((await call(e,'/collections?kind=bad')).status,400);
+ const d=await data(e,'/login','POST',{username:'dagitici1',password:'DenemeParola123!'},'');
+ assert.equal((await call(e,'/collections?kind=all','GET',null,d.token)).status,403);assert.equal((await call(e,'/collections','POST',{order_id:'bad',method:'Kart'},d.token)).status,403);
+});
+test('dashboard provides separate received and pending collection controls, not delivery amount',()=>{
+ const s=page.slice(page.indexOf('function dashboard('),page.indexOf('function customers('));assert.match(s,/<button[^>]*data-nav="collection-today"/);assert.match(s,/<button[^>]*data-nav="collections"/);assert.ok(s.includes('stats.today_collected_total'));assert.ok(s.includes('stats.pending_collection_total'));assert.ok(page.includes('Tahsilatı kaydet'));
 });
