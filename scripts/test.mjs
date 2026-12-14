@@ -55,3 +55,29 @@ test('water catalog has 163 distinct products, all brands, unit price and image 
  assert.ok(!render({brand_name:'<script>',name:'Damacana',size:'19 L'}).includes('<script>'));
  assert.ok(page.slice(end,page.indexOf('function newOrder(',end)).includes('productPhoto(p)'));
 });
+test('four dashboard reports match KPI filters and include deliveries beyond recent list limit',async()=>{
+ const {e,c,p,u}=await fixture(),now=new Date().toISOString(),old=new Date(Date.now()-3*86400000).toISOString();
+ const samples=[['today-new','Yeni',now,null,12500],['old-active','Hazırlanıyor',old,null,25000],['today-dispatch','Dağıtımda',now,null,37500],['old-delivered-today','Teslim edildi',old,now,48000],['today-delivered','Teslim edildi',now,now,52000],['old-delivered','Teslim edildi',old,old,10000]];
+ const list=samples.map(([id,status,created,delivered,total])=>e.DB.prepare("INSERT INTO orders (id,request_id,created_by,customer_id,customer_name,phone,address,region,source,payment,note,items,total,status,created_at,delivered_at,driver_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(id,crypto.randomUUID(),'root',c.id,c.name,c.phone,c.address,c.region,'Telefon','Nakit','','[]',total,status,created,delivered,u.id));
+ for(let i=0;i<305;i++)list.push(e.DB.prepare("INSERT INTO orders (id,request_id,created_by,customer_id,customer_name,phone,address,region,source,payment,note,items,total,status,created_at,delivered_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)").bind('extra'+i,crypto.randomUUID(),'root',c.id,c.name,c.phone,c.address,c.region,'Telefon','Nakit','','[]',10000,'Teslim edildi',old,now));
+ await e.DB.batch(list);
+ const stats=await data(e,'/stats');
+ const today=await data(e,'/reports?kind=today'),active=await data(e,'/reports?kind=active'),dispatch=await data(e,'/reports?kind=dispatch'),delivered=await data(e,'/reports?kind=delivered');
+ assert.equal(today.length,stats.today_orders);assert.equal(active.length,stats.active);assert.equal(dispatch.length,stats.dispatched);assert.equal(delivered.length,stats.today_delivered);
+ assert.equal(delivered.reduce((n,o)=>n+o.total,0),stats.today_total);
+ assert.ok(delivered.some(o=>o.id==='old-delivered-today'));assert.ok(!today.some(o=>o.id==='old-delivered-today'));assert.ok(active.some(o=>o.id==='old-active'));assert.equal(dispatch[0].id,'today-dispatch');
+ assert.equal(dispatch[0].driver_name,'Dağıtıcı A');assert.ok(!delivered.some(o=>o.id==='old-delivered'));
+ assert.equal((await call(e,'/reports?kind=invalid')).status,400);assert.equal((await call(e,'/reports?kind=today','GET',null,'')).status,401);
+ const driver=await data(e,'/login','POST',{username:'dagitici1',password:'DenemeParola123!'},'');assert.equal((await call(e,'/reports?kind=today','GET',null,driver.token)).status,403);
+});
+test('all four dashboard KPI cards are accessible navigable buttons',()=>{
+ const section=page.slice(page.indexOf('function dashboard('),page.indexOf('function customers('));
+ for(const kind of ['today','active','dispatch','delivered'])assert.match(section,new RegExp('<button[^>]*data-nav="report-'+kind+'"'));
+});
+test('report body renders order details, correct total and empty explanation',()=>{
+ const start=page.indexOf('function reportBody('),end=page.indexOf('async function reportView(',start);assert.ok(start>0&&end>start);
+ const render=runInNewContext(page.slice(start,end)+';reportBody',{esc:s=>String(s).replaceAll('<','&lt;'),money:n=>'TL '+n,date:s=>s||'',badge:s=>s,empty:()=>'<p>Henüz sipariş yok</p>'});
+ const rows=[{id:'order-1',customer_name:'Müşteri A',status:'Teslim edildi',created_at:'2026-12-13',delivered_at:'2026-12-14',total:12500,payment:'Nakit',source:'Telefon',driver_name:'Dağıtıcı A',items:'[{"qty":2,"brand_name":"Sultan Su","name":"Damacana","size":"19 L","price":6250}]'}];
+ const html=render('delivered',rows);for(const t of ['Müşteri A','TL 12500','2 × Sultan Su Damacana','Dağıtıcı A','2026-12-14','Tahsilat'])assert.ok(html.includes(t),t);
+ assert.ok(render('active',[]).includes('Henüz sipariş yok'));
+});

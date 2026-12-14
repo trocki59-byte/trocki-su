@@ -38,6 +38,14 @@ async function api(request,env,url){
  const user=await identify(request,env);
  if(path==='/session')return json({user});
  if(path==='/stats'){sales(user);const day=new Date().toLocaleDateString('en-CA',{timeZone:'Europe/Istanbul'}),start=new Date(day+'T00:00:00+03:00').toISOString(),end=new Date(Date.parse(start)+86400000).toISOString();return json(await db.prepare("SELECT COUNT(CASE WHEN created_at>=? AND created_at<? THEN 1 END) AS today_orders,COUNT(CASE WHEN status='Teslim edildi' AND delivered_at>=? AND delivered_at<? THEN 1 END) AS today_delivered,COALESCE(SUM(CASE WHEN status='Teslim edildi' AND delivered_at>=? AND delivered_at<? THEN total ELSE 0 END),0) AS today_total,COUNT(CASE WHEN status<>'Teslim edildi' THEN 1 END) AS active,COUNT(CASE WHEN status='Dağıtımda' THEN 1 END) AS dispatched FROM orders").bind(start,end,start,end,start,end).first())}
+ if(path==='/reports'&&method==='GET'){
+  sales(user);const kind=url.searchParams.get('kind');
+  const day=new Date().toLocaleDateString('en-CA',{timeZone:'Europe/Istanbul'}),start=new Date(day+'T00:00:00+03:00').toISOString(),end=new Date(Date.parse(start)+86400000).toISOString();
+  const filters={today:['o.created_at>=? AND o.created_at<?',[start,end]],active:["o.status<>'Teslim edildi'",[]],dispatch:["o.status='Dağıtımda'",[]],delivered:["o.status='Teslim edildi' AND o.delivered_at>=? AND o.delivered_at<?",[start,end]]};
+  if(!Object.hasOwn(filters,kind))fail('Geçersiz rapor türü.');
+  const [where,args]=filters[kind];const sql='SELECT o.id,o.customer_name,o.source,o.payment,o.items,o.total,o.status,o.created_at,o.delivered_at,s.name AS driver_name FROM orders o LEFT JOIN staff s ON s.id=o.driver_id WHERE '+where+' ORDER BY '+(kind==='delivered'?'o.delivered_at':'o.created_at')+' DESC,o.id DESC';
+  return json((await db.prepare(sql).bind(...args).all()).results);
+ }
  if(path==='/logout'&&method==='POST'){await db.prepare('DELETE FROM sessions WHERE token_hash=?').bind(await sha(request.headers.get('x-staff-key')||'')).run();return json({ok:true})}
  await db.prepare('INSERT OR IGNORE INTO company (id) VALUES (1)').run();
  if(path==='/company'&&method==='GET')return json(await db.prepare('SELECT * FROM company WHERE id=1').first());
