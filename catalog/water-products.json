@@ -1,0 +1,1474 @@
+{
+  "checkedAt": "2026-12-14",
+  "priceUnit": "1 şişe/bardak/damacana; iadeli damacana fiyatı depozitosuz",
+  "pricing": "Öneri başlangıç fiyatları; gerçek Uğur Su bayi fiyatları değil. Stok sayımı girilene kadar 0.",
+  "priceReferences": [
+    "https://suiste.com/su-fiyatlari",
+    "https://haberpress.net/damacana-su-fiyatlari/",
+    "https://uyguno.com/su",
+    "https://ucuzalalim.tr/marka/erikli.html",
+    "https://ucuzalalim.tr/marka/hamidiye.html"
+  ],
+  "products": [
+    {
+      "brand": "Hayat Su",
+      "name": "PET Şişe Su",
+      "size": "330 ml",
+      "price": 1100,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.hayatsu.com.tr//Files/01_HAYAT_ALL_Hero_pack-24x330ml.jpg",
+      "source": "https://www.hayatsu.com.tr/"
+    },
+    {
+      "brand": "Hayat Su",
+      "name": "PET Şişe Su",
+      "size": "500 ml",
+      "price": 1100,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.hayatsu.com.tr//Files/01_HAYAT_ALL_Hero_pack-24x500ml.jpg",
+      "source": "https://www.hayatsu.com.tr/"
+    },
+    {
+      "brand": "Hayat Su",
+      "name": "PET Şişe Su",
+      "size": "1 L",
+      "price": 2200,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.hayatsu.com.tr//Files/01_HAYAT_ALL_Hero_pack-12x1L.jpg",
+      "source": "https://www.hayatsu.com.tr/"
+    },
+    {
+      "brand": "Hayat Su",
+      "name": "PET Şişe Su",
+      "size": "1,5 L",
+      "price": 2200,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.hayatsu.com.tr//Files/01_HAYAT_12x1_5L_Hero_pack-003.jpg",
+      "source": "https://www.hayatsu.com.tr/"
+    },
+    {
+      "brand": "Hayat Su",
+      "name": "PET Şişe Su",
+      "size": "5 L",
+      "price": 7000,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.hayatsu.com.tr//Files/01_HAYAT_5L_Hero_4lu_pack_front.jpg",
+      "source": "https://www.hayatsu.com.tr/"
+    },
+    {
+      "brand": "Hayat Su",
+      "name": "Sporcu Kapak PET Su",
+      "size": "750 ml",
+      "price": 2400,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.hayatsu.com.tr//Files/01_HAYAT_SPORTS_CAP_Hero_pack_12x075L.jpg",
+      "source": "https://www.hayatsu.com.tr/"
+    },
+    {
+      "brand": "Hayat Su",
+      "name": "Çocuklara Özel Su",
+      "size": "330 ml",
+      "price": 1500,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.hayatsu.com.tr//Files/01_HAYAT_Baby_Hero_12li_pack_front-copy.webp",
+      "source": "https://www.hayatsu.com.tr/"
+    },
+    {
+      "brand": "Hayat Su",
+      "name": "Premium PET Su",
+      "size": "330 ml",
+      "price": 1800,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.hayatsu.com.tr//Files/01_HAYAT_ALL_Hero_pack-12x033-pre-pet.jpg",
+      "source": "https://www.hayatsu.com.tr/"
+    },
+    {
+      "brand": "Hayat Su",
+      "name": "Premium PET Su",
+      "size": "750 ml",
+      "price": 3000,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.hayatsu.com.tr//Files/01_HAYAT_ALL_Hero_pack-12x075L-pet-pre.jpg",
+      "source": "https://www.hayatsu.com.tr/"
+    },
+    {
+      "brand": "Hayat Su",
+      "name": "Premium PET Su",
+      "size": "1 L",
+      "price": 3600,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.hayatsu.com.tr//Files/Hayat-Premium-pet-12x1L.png",
+      "source": "https://www.hayatsu.com.tr/"
+    },
+    {
+      "brand": "Hayat Su",
+      "name": "Cam Şişe Su",
+      "size": "330 ml",
+      "price": 2800,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.hayatsu.com.tr//Files/01_HAYAT_ALL_Hero_pack-12x033L-cam.jpg",
+      "source": "https://www.hayatsu.com.tr/"
+    },
+    {
+      "brand": "Hayat Su",
+      "name": "Cam Şişe Su",
+      "size": "750 ml",
+      "price": 5000,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.hayatsu.com.tr//Files/01_HAYAT_ALL_Hero_pack-004.jpg",
+      "source": "https://www.hayatsu.com.tr/"
+    },
+    {
+      "brand": "Hayat Su",
+      "name": "Damacana Su (Boş İadeli)",
+      "size": "19 L",
+      "price": 24800,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.hayatsu.com.tr//Files/Product/Damacana/Hayat_Hero-Pack_19.webp",
+      "source": "https://www.hayatsu.com.tr/"
+    },
+    {
+      "brand": "Hayat Su",
+      "name": "Cam Damacana Su (Boş İadeli)",
+      "size": "15 L",
+      "price": 27000,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.hayatsu.com.tr//Files/01_HAYAT_Hero_pack-15L-cam-damacana.jpg",
+      "source": "https://www.hayatsu.com.tr/"
+    },
+    {
+      "brand": "Erikli Su",
+      "name": "PET Şişe Su",
+      "size": "330 ml",
+      "price": 1300,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.erikli.com.tr/sites/g/files/xknfdk2096/files/styles/product/public/2026-05/0.33L-yeni-sise_2.png.webp?h=387b38b3",
+      "source": "https://www.erikli.com.tr/erikli-dogal-kaynak-suyu-urunleri"
+    },
+    {
+      "brand": "Erikli Su",
+      "name": "PET Şişe Su",
+      "size": "500 ml",
+      "price": 1500,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.erikli.com.tr/sites/g/files/xknfdk2096/files/styles/product/public/2026-05/0.5-Litre-yeni-sise_0.png.webp?h=387b38b3",
+      "source": "https://www.erikli.com.tr/erikli-dogal-kaynak-suyu-urunleri"
+    },
+    {
+      "brand": "Erikli Su",
+      "name": "PET Şişe Su",
+      "size": "1 L",
+      "price": 2600,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.erikli.com.tr/sites/g/files/xknfdk2096/files/styles/product/public/2026-05/1-tff_1_2x.png.webp?h=4c42833f",
+      "source": "https://www.erikli.com.tr/erikli-dogal-kaynak-suyu-urunleri"
+    },
+    {
+      "brand": "Erikli Su",
+      "name": "PET Şişe Su",
+      "size": "1,5 L",
+      "price": 2700,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.erikli.com.tr/sites/g/files/xknfdk2096/files/styles/product/public/2026-05/1.5L-yeni-sise_0.png.webp?h=387b38b3",
+      "source": "https://www.erikli.com.tr/erikli-dogal-kaynak-suyu-urunleri"
+    },
+    {
+      "brand": "Erikli Su",
+      "name": "PET Şişe Su",
+      "size": "5 L",
+      "price": 6000,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.erikli.com.tr/sites/g/files/xknfdk2096/files/styles/product/public/2026-05/1.5L-yeni-sise_0.png.webp?h=387b38b3",
+      "source": "https://www.erikli.com.tr/erikli-dogal-kaynak-suyu-urunleri"
+    },
+    {
+      "brand": "Erikli Su",
+      "name": "PET Şişe Su",
+      "size": "10 L",
+      "price": 11500,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.erikli.com.tr/sites/g/files/xknfdk2096/files/styles/product/public/2026-05/10L-yeni-sise_0.png.webp?h=387b38b3",
+      "source": "https://www.erikli.com.tr/erikli-dogal-kaynak-suyu-urunleri"
+    },
+    {
+      "brand": "Erikli Su",
+      "name": "Premium PET Su",
+      "size": "330 ml",
+      "price": 1800,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.erikli.com.tr/sites/g/files/xknfdk2096/files/styles/product/public/2026-05/330prestige-yeni-sise.png.webp?h=387b38b3",
+      "source": "https://www.erikli.com.tr/erikli-dogal-kaynak-suyu-urunleri"
+    },
+    {
+      "brand": "Erikli Su",
+      "name": "Premium PET Su",
+      "size": "750 ml",
+      "price": 3000,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.erikli.com.tr/sites/g/files/xknfdk2096/files/styles/product/public/2026-05/750-prestige.png.webp?h=387b38b3",
+      "source": "https://www.erikli.com.tr/erikli-dogal-kaynak-suyu-urunleri"
+    },
+    {
+      "brand": "Erikli Su",
+      "name": "Cam Şişe Su",
+      "size": "330 ml",
+      "price": 3000,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.erikli.com.tr/sites/g/files/xknfdk2096/files/styles/product/public/2026-05/330mlcam-yeni-sise.png.webp?h=387b38b3",
+      "source": "https://www.erikli.com.tr/erikli-dogal-kaynak-suyu-urunleri"
+    },
+    {
+      "brand": "Erikli Su",
+      "name": "Cam Şişe Su",
+      "size": "750 ml",
+      "price": 5000,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.erikli.com.tr/sites/g/files/xknfdk2096/files/styles/product/public/2026-05/750cam-yeni-sise.png.webp?h=387b38b3",
+      "source": "https://www.erikli.com.tr/erikli-dogal-kaynak-suyu-urunleri"
+    },
+    {
+      "brand": "Erikli Su",
+      "name": "Damacana Su (Boş İadeli)",
+      "size": "19 L",
+      "price": 25100,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.erikli.com.tr/sites/g/files/xknfdk2096/files/styles/product/public/2026-05/19L-yeni-sise.png.webp?h=387b38b3",
+      "source": "https://www.erikli.com.tr/erikli-dogal-kaynak-suyu-urunleri"
+    },
+    {
+      "brand": "Erikli Su",
+      "name": "Cam Damacana Su (Boş İadeli)",
+      "size": "15 L",
+      "price": 27300,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.erikli.com.tr/sites/g/files/xknfdk2096/files/styles/product/public/2026-05/15L-yeni-sise.png.webp?h=387b38b3",
+      "source": "https://www.erikli.com.tr/erikli-dogal-kaynak-suyu-urunleri"
+    },
+    {
+      "brand": "Saka Su",
+      "name": "PET Şişe Su",
+      "size": "330 ml",
+      "price": 1100,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.sakasu.com.tr/files/uploads/1712232198330ml%20Saka%20Hendek%20500x600.png?v=234",
+      "source": "https://www.sakasu.com.tr/marka-gorselleri"
+    },
+    {
+      "brand": "Saka Su",
+      "name": "PET Şişe Su",
+      "size": "500 ml",
+      "price": 1100,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.sakasu.com.tr/files/uploads/1712232122Saka%200,5L%20Handek%20500x600.png?v=234",
+      "source": "https://www.sakasu.com.tr/marka-gorselleri"
+    },
+    {
+      "brand": "Saka Su",
+      "name": "PET Şişe Su",
+      "size": "1 L",
+      "price": 1900,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.sakasu.com.tr/files/uploads/1712232723Saka%201L%20Hendek%20500x600.png?v=234",
+      "source": "https://www.sakasu.com.tr/marka-gorselleri"
+    },
+    {
+      "brand": "Saka Su",
+      "name": "PET Şişe Su",
+      "size": "1,5 L",
+      "price": 2200,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.sakasu.com.tr/files/uploads/1712232229Saka%201,5L%20Hendek%20500x600.png?v=234",
+      "source": "https://www.sakasu.com.tr/marka-gorselleri"
+    },
+    {
+      "brand": "Saka Su",
+      "name": "PET Şişe Su",
+      "size": "5 L",
+      "price": 6100,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.sakasu.com.tr/files/uploads/1763986150Saka_5L_500x600px.png?v=234",
+      "source": "https://www.sakasu.com.tr/marka-gorselleri"
+    },
+    {
+      "brand": "Saka Su",
+      "name": "PET Şişe Su",
+      "size": "10 L",
+      "price": 11000,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.sakasu.com.tr/files/uploads/1763986174Saka_10L_500x600px.png?v=234",
+      "source": "https://www.sakasu.com.tr/marka-gorselleri"
+    },
+    {
+      "brand": "Saka Su",
+      "name": "Cam Şişe Su",
+      "size": "330 ml",
+      "price": 2700,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.sakasu.com.tr/files/uploads/1763986356Saka_0,33CamL_500x600px.png?v=234",
+      "source": "https://www.sakasu.com.tr/marka-gorselleri"
+    },
+    {
+      "brand": "Saka Su",
+      "name": "Cam Şişe Su",
+      "size": "750 ml",
+      "price": 4700,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.sakasu.com.tr/files/uploads/1763986208Saka_0,75CamL_500x600px.png?v=234",
+      "source": "https://www.sakasu.com.tr/marka-gorselleri"
+    },
+    {
+      "brand": "Saka Su",
+      "name": "Bardak Su",
+      "size": "200 ml",
+      "price": 400,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.sakasu.com.tr/files/uploads/1544513592bardak_su_200ml.png?v=234",
+      "source": "https://www.sakasu.com.tr/marka-gorselleri"
+    },
+    {
+      "brand": "Saka Su",
+      "name": "Bardak Su",
+      "size": "250 ml",
+      "price": 500,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.sakasu.com.tr/files/uploads/1544513619bardak_su_250ml.png?v=234",
+      "source": "https://www.sakasu.com.tr/marka-gorselleri"
+    },
+    {
+      "brand": "Saka Su",
+      "name": "Damacana Su (Boş İadeli)",
+      "size": "19 L",
+      "price": 21900,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.sakasu.com.tr/files/uploads/1540281739damacana_thumb.png?v=234",
+      "source": "https://www.sakasu.com.tr/marka-gorselleri"
+    },
+    {
+      "brand": "Saka Su",
+      "name": "Sade Maden Suyu",
+      "size": "200 ml",
+      "price": 1500,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://felekoglu.com/gorsel.php?kaynak=uploads%2F8697520107054.webp&g=300&v=2",
+      "source": "https://www.sakasu.com.tr/marka-gorselleri"
+    },
+    {
+      "brand": "Pınar Su",
+      "name": "Bardak Su",
+      "size": "180 ml",
+      "price": 400,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://paketsu.com.tr/image/cache/catalog/Pinar%20200ml%20x%2048%20Paketsu2-400x400.jpg",
+      "source": "https://yatirim.pinarsu.com.tr/UserFiles/2025/pinsu2025faaliyet.pdf#page=11"
+    },
+    {
+      "brand": "Pınar Su",
+      "name": "PET Şişe Su",
+      "size": "330 ml",
+      "price": 1100,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://paketsu.com.tr/image/cache/catalog/pinarsu/1-400x400.jpg",
+      "source": "https://yatirim.pinarsu.com.tr/UserFiles/2025/pinsu2025faaliyet.pdf#page=11"
+    },
+    {
+      "brand": "Pınar Su",
+      "name": "PET Şişe Su",
+      "size": "500 ml",
+      "price": 1200,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://paketsu.com.tr/image/cache/catalog/pinarsu/2-400x400.jpg",
+      "source": "https://yatirim.pinarsu.com.tr/UserFiles/2025/pinsu2025faaliyet.pdf#page=11"
+    },
+    {
+      "brand": "Pınar Su",
+      "name": "Sporcu Kapak PET Su",
+      "size": "750 ml",
+      "price": 2200,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://paketsu.com/uploads/products/prod_pinar_1758023341_f90008.jpg",
+      "source": "https://yatirim.pinarsu.com.tr/UserFiles/2025/pinsu2025faaliyet.pdf#page=11"
+    },
+    {
+      "brand": "Pınar Su",
+      "name": "PET Şişe Su",
+      "size": "1 L",
+      "price": 2000,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://paketsu.com.tr/image/cache/catalog/pinarsu/3-400x400.jpg",
+      "source": "https://yatirim.pinarsu.com.tr/UserFiles/2025/pinsu2025faaliyet.pdf#page=11"
+    },
+    {
+      "brand": "Pınar Su",
+      "name": "PET Şişe Su",
+      "size": "1,5 L",
+      "price": 2300,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://paketsu.com.tr/image/cache/catalog/pinarsu/4-400x400.jpg",
+      "source": "https://yatirim.pinarsu.com.tr/UserFiles/2025/pinsu2025faaliyet.pdf#page=11"
+    },
+    {
+      "brand": "Pınar Su",
+      "name": "PET Şişe Su",
+      "size": "5 L",
+      "price": 6000,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://paketsu.com.tr/image/cache/catalog/pinarsu/5-400x400.jpg",
+      "source": "https://yatirim.pinarsu.com.tr/UserFiles/2025/pinsu2025faaliyet.pdf#page=11"
+    },
+    {
+      "brand": "Pınar Su",
+      "name": "Premium PET Su",
+      "size": "400 ml",
+      "price": 1900,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://paketsu.com/uploads/products/prod_pinar_1758023356_1766aa.jpg",
+      "source": "https://yatirim.pinarsu.com.tr/UserFiles/2025/pinsu2025faaliyet.pdf#page=11"
+    },
+    {
+      "brand": "Pınar Su",
+      "name": "Premium PET Su",
+      "size": "1 L",
+      "price": 3500,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://paketsu.com/uploads/products/prod_pinar_1758023360_702b9d.jpg",
+      "source": "https://yatirim.pinarsu.com.tr/UserFiles/2025/pinsu2025faaliyet.pdf#page=11"
+    },
+    {
+      "brand": "Pınar Su",
+      "name": "Cam Şişe Su",
+      "size": "330 ml",
+      "price": 2800,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://paketsu.com.tr/image/cache/catalog/cam33011-400x400.jpg",
+      "source": "https://yatirim.pinarsu.com.tr/UserFiles/2025/pinsu2025faaliyet.pdf#page=11"
+    },
+    {
+      "brand": "Pınar Su",
+      "name": "Cam Şişe Su",
+      "size": "750 ml",
+      "price": 5000,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://paketsu.com.tr/image/cache/catalog/cam75011-400x400.jpg",
+      "source": "https://yatirim.pinarsu.com.tr/UserFiles/2025/pinsu2025faaliyet.pdf#page=11"
+    },
+    {
+      "brand": "Pınar Su",
+      "name": "Sparkling Gazlı Su",
+      "size": "330 ml",
+      "price": 3200,
+      "stock": 0,
+      "active": 1,
+      "photo": null,
+      "source": "https://yatirim.pinarsu.com.tr/UserFiles/2025/pinsu2025faaliyet.pdf#page=11"
+    },
+    {
+      "brand": "Pınar Su",
+      "name": "Sparkling Gazlı Su",
+      "size": "750 ml",
+      "price": 5500,
+      "stock": 0,
+      "active": 1,
+      "photo": null,
+      "source": "https://yatirim.pinarsu.com.tr/UserFiles/2025/pinsu2025faaliyet.pdf#page=11"
+    },
+    {
+      "brand": "Pınar Su",
+      "name": "Cam Damacana Su (Boş İadeli)",
+      "size": "15 L",
+      "price": 23900,
+      "stock": 0,
+      "active": 1,
+      "photo": null,
+      "source": "https://yatirim.pinarsu.com.tr/UserFiles/2025/pinsu2025faaliyet.pdf#page=11"
+    },
+    {
+      "brand": "Pınar Su",
+      "name": "Damacana Su (Boş İadeli)",
+      "size": "19 L",
+      "price": 21900,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://paketsu.com.tr/image/cache/catalog/Pinardamacana-400x400.png",
+      "source": "https://yatirim.pinarsu.com.tr/UserFiles/2025/pinsu2025faaliyet.pdf#page=11"
+    },
+    {
+      "brand": "Damla Su",
+      "name": "PET Şişe Su",
+      "size": "330 ml",
+      "price": 1000,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://damlasusiparis.com/uploads/products/product_1775319023_432.png",
+      "source": "https://damlasusiparis.com/urunler"
+    },
+    {
+      "brand": "Damla Su",
+      "name": "PET Şişe Su",
+      "size": "500 ml",
+      "price": 1200,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://damlasusiparis.com/uploads/products/product_1775318383_958.png",
+      "source": "https://damlasusiparis.com/urunler"
+    },
+    {
+      "brand": "Damla Su",
+      "name": "PET Şişe Su",
+      "size": "1 L",
+      "price": 1800,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.paketsu.com/uploads/products/prod_damla_1761994527_damla-1x12lt.png",
+      "source": "https://damlasusiparis.com/urunler"
+    },
+    {
+      "brand": "Damla Su",
+      "name": "PET Şişe Su",
+      "size": "1,5 L",
+      "price": 2200,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://damlasusiparis.com/uploads/products/product_1775318395_840.png",
+      "source": "https://damlasusiparis.com/urunler"
+    },
+    {
+      "brand": "Damla Su",
+      "name": "PET Şişe Su",
+      "size": "5 L",
+      "price": 6000,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://damlasusiparis.com/uploads/products/product_1775318405_696.png",
+      "source": "https://damlasusiparis.com/urunler"
+    },
+    {
+      "brand": "Damla Su",
+      "name": "Cam Şişe Su",
+      "size": "330 ml",
+      "price": 2700,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.carmar.com.tr/idea/ei/75/myassets/products/057/damla-su-cam-sise-330-ml-10935686_min.png?revision=1697143329",
+      "source": "https://damlasusiparis.com/urunler"
+    },
+    {
+      "brand": "Damla Su",
+      "name": "Cam Şişe Su",
+      "size": "750 ml",
+      "price": 4800,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.carmar.com.tr/idea/ei/75/myassets/products/058/damla-su-cam-sise-750-ml-10935687_min.png?revision=1697143329",
+      "source": "https://damlasusiparis.com/urunler"
+    },
+    {
+      "brand": "Damla Su",
+      "name": "Damacana Su (Boş İadeli)",
+      "size": "19 L",
+      "price": 22000,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://damlasusiparis.com/uploads/products/product_1775318419_456.png",
+      "source": "https://damlasusiparis.com/urunler"
+    },
+    {
+      "brand": "Damla Su",
+      "name": "Cam Damacana Su (Boş İadeli)",
+      "size": "15 L",
+      "price": 26500,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://damlasusiparis.com/uploads/products/product_1775318458_942.png",
+      "source": "https://damlasusiparis.com/urunler"
+    },
+    {
+      "brand": "Damla Su",
+      "name": "Sade Maden Suyu",
+      "size": "200 ml",
+      "price": 1500,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://damlasumaltepe.com/uploads/DAMLASODA-45133b9658f86e068e39d5faf3db22f3.jpg",
+      "source": "https://damlasusiparis.com/urunler"
+    },
+    {
+      "brand": "Sırma Su",
+      "name": "PET Şişe Su",
+      "size": "330 ml",
+      "price": 1100,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.sirma.com.tr/media/brjeocyw/637636007691320940_02-sirma-0_33l-dog_al-kaynak-suyu.png",
+      "source": "https://www.sirma.com.tr/urunler/su-ailesi"
+    },
+    {
+      "brand": "Sırma Su",
+      "name": "PET Şişe Su",
+      "size": "500 ml",
+      "price": 1200,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.sirma.com.tr/media/fmapqxbg/03-sirma-0_5l-dog_al-kaynak-suyu.png",
+      "source": "https://www.sirma.com.tr/urunler/su-ailesi"
+    },
+    {
+      "brand": "Sırma Su",
+      "name": "PET Şişe Su",
+      "size": "1 L",
+      "price": 2000,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.sirma.com.tr/media/khkeflqh/04-sirma-1l-dog_al-kaynak-suyu.png",
+      "source": "https://www.sirma.com.tr/urunler/su-ailesi"
+    },
+    {
+      "brand": "Sırma Su",
+      "name": "PET Şişe Su",
+      "size": "1,5 L",
+      "price": 2300,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.sirma.com.tr/media/au3m4p4h/05-sirma-1_5l-dog_al-kaynak-suyu.png",
+      "source": "https://www.sirma.com.tr/urunler/su-ailesi"
+    },
+    {
+      "brand": "Sırma Su",
+      "name": "PET Şişe Su",
+      "size": "5 L",
+      "price": 5800,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.sirma.com.tr/media/l2nkbqct/06-sirma-5l-dog_al-kaynak-suyu.png",
+      "source": "https://www.sirma.com.tr/urunler/su-ailesi"
+    },
+    {
+      "brand": "Sırma Su",
+      "name": "Ecofriendly Cam Su",
+      "size": "330 ml",
+      "price": 2800,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.sirma.com.tr/media/xubctmvl/01-sirma-ecofriendly-0_33l-dog_al-kaynak-suyu.png",
+      "source": "https://www.sirma.com.tr/urunler/su-ailesi"
+    },
+    {
+      "brand": "Sırma Su",
+      "name": "Ecofriendly Cam Su",
+      "size": "750 ml",
+      "price": 4900,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.sirma.com.tr/media/y52atkwq/02-sirma-ecofriendly-0_75l-dog_al-kaynak-suyu.png",
+      "source": "https://www.sirma.com.tr/urunler/su-ailesi"
+    },
+    {
+      "brand": "Sırma Su",
+      "name": "Exclusive Cam Su",
+      "size": "330 ml",
+      "price": 3200,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.sirma.com.tr/media/qbqesxuv/03-sirma-exclusive-0_33l-dog_al-kaynak-suyu.png",
+      "source": "https://www.sirma.com.tr/urunler/su-ailesi"
+    },
+    {
+      "brand": "Sırma Su",
+      "name": "Exclusive Cam Su",
+      "size": "750 ml",
+      "price": 5600,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.sirma.com.tr/media/md4dqrqz/04-sirma-exclusive-0_75l-dog_al-kaynak-suyu.png",
+      "source": "https://www.sirma.com.tr/urunler/su-ailesi"
+    },
+    {
+      "brand": "Sırma Su",
+      "name": "Damacana Su (Boş İadeli)",
+      "size": "19 L",
+      "price": 20000,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.sirma.com.tr/media/y2ybch5d/sirma-19l-dog_al-kaynak-suyu.png",
+      "source": "https://www.sirma.com.tr/urunler/su-ailesi"
+    },
+    {
+      "brand": "Sırma Su",
+      "name": "Cam Damacana Su (Boş İadeli)",
+      "size": "15 L",
+      "price": 28000,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.sirma.com.tr/media/ubgbxi3g/05-sirma-15l-dog_al-kaynak-suyu.png",
+      "source": "https://www.sirma.com.tr/urunler/su-ailesi"
+    },
+    {
+      "brand": "Sırma Su",
+      "name": "Doğal Maden Suyu",
+      "size": "200 ml",
+      "price": 1500,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.hayatsu.com.tr//Files/01_S_RMAplain200_Hero_pack-1.jpg",
+      "source": "https://www.sirma.com.tr/urunler/su-ailesi"
+    },
+    {
+      "brand": "Hamidiye Su",
+      "name": "Bardak Su",
+      "size": "180 ml",
+      "price": 350,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://paketsu.com.tr/image/cache/catalog/Hamidiye%20180ml%20x%2048%20Paketsu36-400x400.jpg",
+      "source": "https://paketsu.com.tr/index.php?route=product%2Fsearch&tag=HAM%C4%B0D%C4%B0YE+SU"
+    },
+    {
+      "brand": "Hamidiye Su",
+      "name": "PET Şişe Su",
+      "size": "330 ml",
+      "price": 900,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://paketsu.com.tr/image/cache/catalog/hamidiye/1-400x400.jpg",
+      "source": "https://paketsu.com.tr/index.php?route=product%2Fsearch&tag=HAM%C4%B0D%C4%B0YE+SU"
+    },
+    {
+      "brand": "Hamidiye Su",
+      "name": "PET Şişe Su",
+      "size": "500 ml",
+      "price": 1050,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://paketsu.com.tr/image/cache/catalog/hamidiye/2-400x400.jpg",
+      "source": "https://paketsu.com.tr/index.php?route=product%2Fsearch&tag=HAM%C4%B0D%C4%B0YE+SU"
+    },
+    {
+      "brand": "Hamidiye Su",
+      "name": "PET Şişe Su",
+      "size": "1,5 L",
+      "price": 1800,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://paketsu.com.tr/image/cache/catalog/hamidiye/3-400x400.jpg",
+      "source": "https://paketsu.com.tr/index.php?route=product%2Fsearch&tag=HAM%C4%B0D%C4%B0YE+SU"
+    },
+    {
+      "brand": "Hamidiye Su",
+      "name": "PET Şişe Su",
+      "size": "5 L",
+      "price": 6000,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://paketsu.com.tr/image/cache/catalog/hamidiye/4-400x400.jpg",
+      "source": "https://paketsu.com.tr/index.php?route=product%2Fsearch&tag=HAM%C4%B0D%C4%B0YE+SU"
+    },
+    {
+      "brand": "Hamidiye Su",
+      "name": "Cam Şişe Su",
+      "size": "330 ml",
+      "price": 2800,
+      "stock": 0,
+      "active": 1,
+      "photo": null,
+      "source": "https://paketsu.com.tr/index.php?route=product%2Fsearch&tag=HAM%C4%B0D%C4%B0YE+SU"
+    },
+    {
+      "brand": "Hamidiye Su",
+      "name": "Cam Şişe Su",
+      "size": "750 ml",
+      "price": 5100,
+      "stock": 0,
+      "active": 1,
+      "photo": null,
+      "source": "https://paketsu.com.tr/index.php?route=product%2Fsearch&tag=HAM%C4%B0D%C4%B0YE+SU"
+    },
+    {
+      "brand": "Hamidiye Su",
+      "name": "Damacana Su (Boş İadeli)",
+      "size": "19 L",
+      "price": 18500,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://paketsu.com.tr/image/cache/catalog/Hamidiye%20Damacana%20Paketsu400000-400x400.jpg",
+      "source": "https://paketsu.com.tr/index.php?route=product%2Fsearch&tag=HAM%C4%B0D%C4%B0YE+SU"
+    },
+    {
+      "brand": "Hamidiye Su",
+      "name": "Cam Damacana Su (Boş İadeli)",
+      "size": "15 L",
+      "price": 21200,
+      "stock": 0,
+      "active": 1,
+      "photo": null,
+      "source": "https://paketsu.com.tr/index.php?route=product%2Fsearch&tag=HAM%C4%B0D%C4%B0YE+SU"
+    },
+    {
+      "brand": "Abant Su",
+      "name": "PET Şişe Su",
+      "size": "330 ml",
+      "price": 1000,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.abantsu.com.tr/Uploads/abant-033-lt.4whe9.png",
+      "source": "https://www.abantsu.com.tr/tr/urunlerimiz"
+    },
+    {
+      "brand": "Abant Su",
+      "name": "PET Şişe Su",
+      "size": "500 ml",
+      "price": 1100,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.abantsu.com.tr/Uploads/abant-05-lt.t0qoi.png",
+      "source": "https://www.abantsu.com.tr/tr/urunlerimiz"
+    },
+    {
+      "brand": "Abant Su",
+      "name": "PET Şişe Su",
+      "size": "1 L",
+      "price": 1900,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.abantsu.com.tr/Uploads/1-lt-png-web-sitesi-alternatif.k0tby.png",
+      "source": "https://www.abantsu.com.tr/tr/urunlerimiz"
+    },
+    {
+      "brand": "Abant Su",
+      "name": "PET Şişe Su",
+      "size": "1,5 L",
+      "price": 2100,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.abantsu.com.tr/Uploads/abant-15-lt45qw6.8zs32.png",
+      "source": "https://www.abantsu.com.tr/tr/urunlerimiz"
+    },
+    {
+      "brand": "Abant Su",
+      "name": "PET Şişe Su",
+      "size": "5 L",
+      "price": 6000,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.abantsu.com.tr/Uploads/abant-5-lt6tech.yhfhh.png",
+      "source": "https://www.abantsu.com.tr/tr/urunlerimiz"
+    },
+    {
+      "brand": "Abant Su",
+      "name": "Damacana Su (Boş İadeli)",
+      "size": "19 L",
+      "price": 25000,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.abantsu.com.tr/Uploads/abant-damacana-pcoc207.niupa.png",
+      "source": "https://www.abantsu.com.tr/tr/urunlerimiz"
+    },
+    {
+      "brand": "Abant Su",
+      "name": "Cam Şişe Su",
+      "size": "330 ml",
+      "price": 2800,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.abantsu.com.tr/Uploads/abant-033-cam.a811l.png",
+      "source": "https://www.abantsu.com.tr/tr/urunlerimiz"
+    },
+    {
+      "brand": "Abant Su",
+      "name": "Cam Şişe Su",
+      "size": "750 ml",
+      "price": 5200,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.abantsu.com.tr/Uploads/abant-075t18fc.mekqf.png",
+      "source": "https://www.abantsu.com.tr/tr/urunlerimiz"
+    },
+    {
+      "brand": "Abant Su",
+      "name": "Premium Cam Su",
+      "size": "330 ml",
+      "price": 3300,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.abantsu.com.tr/Uploads/abant-033-kucuk.07eo0.png",
+      "source": "https://www.abantsu.com.tr/tr/urunlerimiz"
+    },
+    {
+      "brand": "Abant Su",
+      "name": "Premium Cam Su",
+      "size": "750 ml",
+      "price": 5800,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.abantsu.com.tr/Uploads/abant-075-bir-tik-kucuk.siy0f.png",
+      "source": "https://www.abantsu.com.tr/tr/urunlerimiz"
+    },
+    {
+      "brand": "Abant Su",
+      "name": "Cam Damacana Su (Boş İadeli)",
+      "size": "19 L",
+      "price": 27000,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.abantsu.com.tr/Uploads/abant-damacana-cam.7fmcu.png",
+      "source": "https://www.abantsu.com.tr/tr/urunlerimiz"
+    },
+    {
+      "brand": "Abant Su",
+      "name": "Bardak Su",
+      "size": "200 ml",
+      "price": 400,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://paketsu.com.tr/image/cache/catalog/Abant%20200ml%20x%2048%20Paketsu2-400x400.jpg",
+      "source": "https://www.abantsu.com.tr/tr/urunlerimiz"
+    },
+    {
+      "brand": "Buzdağı Su",
+      "name": "Damacana Su (Boş İadeli)",
+      "size": "19 L",
+      "price": 23500,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://buzdagisu.com.tr/Upload/Products/damacana19lt_urunlist.png",
+      "source": "https://www.buzdagisu.com.tr/tr/urunler"
+    },
+    {
+      "brand": "Buzdağı Su",
+      "name": "Cam Damacana Su (Boş İadeli)",
+      "size": "15 L",
+      "price": 25000,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://buzdagisu.com.tr/Upload/Products/aea614d5-907b-416b-8616-8d5985bf3009.png",
+      "source": "https://www.buzdagisu.com.tr/tr/urunler"
+    },
+    {
+      "brand": "Buzdağı Su",
+      "name": "Tek Kullanımlık PET Su",
+      "size": "19 L",
+      "price": 24300,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://buzdagisu.com.tr/Upload/Products/972c.png",
+      "source": "https://www.buzdagisu.com.tr/tr/urunler"
+    },
+    {
+      "brand": "Buzdağı Su",
+      "name": "PET Şişe Su",
+      "size": "5 L",
+      "price": 6000,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://buzdagisu.com.tr/Upload/Products/pet5lt_urunlist.png",
+      "source": "https://www.buzdagisu.com.tr/tr/urunler"
+    },
+    {
+      "brand": "Buzdağı Su",
+      "name": "PET Şişe Su",
+      "size": "1,5 L",
+      "price": 2100,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://buzdagisu.com.tr/Upload/Products/pet1-5lt_urunlist.png",
+      "source": "https://www.buzdagisu.com.tr/tr/urunler"
+    },
+    {
+      "brand": "Buzdağı Su",
+      "name": "PET Şişe Su",
+      "size": "1 L",
+      "price": 1900,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://buzdagisu.com.tr/Upload/Products/pet1lt_urunlist.png",
+      "source": "https://www.buzdagisu.com.tr/tr/urunler"
+    },
+    {
+      "brand": "Buzdağı Su",
+      "name": "PET Şişe Su",
+      "size": "500 ml",
+      "price": 1200,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://buzdagisu.com.tr/Upload/Products/pet05lt_urunlist.png",
+      "source": "https://www.buzdagisu.com.tr/tr/urunler"
+    },
+    {
+      "brand": "Buzdağı Su",
+      "name": "PET Şişe Su",
+      "size": "330 ml",
+      "price": 1000,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://buzdagisu.com.tr/Upload/Products/pet033lt_urunlist.png",
+      "source": "https://www.buzdagisu.com.tr/tr/urunler"
+    },
+    {
+      "brand": "Buzdağı Su",
+      "name": "Premium PET Su",
+      "size": "1 L",
+      "price": 3400,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://buzdagisu.com.tr/Upload/Products/bcbb9b22-357c-4554-a4ee-690089eecf7c.png",
+      "source": "https://www.buzdagisu.com.tr/tr/urunler"
+    },
+    {
+      "brand": "Buzdağı Su",
+      "name": "Premium PET Su",
+      "size": "330 ml",
+      "price": 1800,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://buzdagisu.com.tr/Upload/Products/29c9665d-5bee-4d55-86e1-6b7d608d7c16.png",
+      "source": "https://www.buzdagisu.com.tr/tr/urunler"
+    },
+    {
+      "brand": "Buzdağı Su",
+      "name": "Cam Şişe Su",
+      "size": "750 ml",
+      "price": 5000,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://buzdagisu.com.tr/Upload/Products/cam_075lt_urunlist.png",
+      "source": "https://www.buzdagisu.com.tr/tr/urunler"
+    },
+    {
+      "brand": "Buzdağı Su",
+      "name": "Cam Şişe Su",
+      "size": "330 ml",
+      "price": 2700,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://buzdagisu.com.tr/Upload/Products/cam_033lt_urunlist.png",
+      "source": "https://www.buzdagisu.com.tr/tr/urunler"
+    },
+    {
+      "brand": "Buzdağı Su",
+      "name": "Bardak Su",
+      "size": "250 ml",
+      "price": 500,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://buzdagisu.com.tr/Upload/Products/b0b3e663-ca95-4ccb-b942-ae3340ca8ea1.png",
+      "source": "https://www.buzdagisu.com.tr/tr/urunler"
+    },
+    {
+      "brand": "Buzdağı Su",
+      "name": "Bardak Su",
+      "size": "180 ml",
+      "price": 400,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://buzdagisu.com.tr/Upload/Products/2ed2b34c-6c53-40e2-95b5-c2ce20a007e0.png",
+      "source": "https://www.buzdagisu.com.tr/tr/urunler"
+    },
+    {
+      "brand": "Munzur Su",
+      "name": "PET Şişe Su",
+      "size": "330 ml",
+      "price": 1700,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://bodrumgurme.com/media-cache/p/f4/f42306e84b035fb7d5efb5b92eb3eacb.webp?v=1797081979",
+      "source": "https://bodrumgurme.com/su/bayi/munzur-su"
+    },
+    {
+      "brand": "Munzur Su",
+      "name": "PET Şişe Su",
+      "size": "500 ml",
+      "price": 1700,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://bodrumgurme.com/media-cache/p/34/347763a78242f85b8db32ea547ff0b57.webp?v=1797081947",
+      "source": "https://bodrumgurme.com/su/bayi/munzur-su"
+    },
+    {
+      "brand": "Munzur Su",
+      "name": "PET Şişe Su",
+      "size": "1,5 L",
+      "price": 4500,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://bodrumgurme.com/media-cache/p/d1/d1f559498cefed8827784f82187e21b5.webp?v=1797081947",
+      "source": "https://bodrumgurme.com/su/bayi/munzur-su"
+    },
+    {
+      "brand": "Munzur Su",
+      "name": "PET Şişe Su",
+      "size": "5 L",
+      "price": 9400,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://bodrumgurme.com/media-cache/p/46/46b12d3772cd8e9f72f44495c4adb34e.webp?v=1797081947",
+      "source": "https://bodrumgurme.com/su/bayi/munzur-su"
+    },
+    {
+      "brand": "Munzur Su",
+      "name": "Tek Kullanımlık PET Su",
+      "size": "19 L",
+      "price": 41900,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://munzursumardin.com/public/admin/uploads/urunler/44/aygaz-mardin-19-lt-pet-sise-munzur.png",
+      "source": "https://bodrumgurme.com/su/bayi/munzur-su"
+    },
+    {
+      "brand": "Munzur Su",
+      "name": "Cam Şişe Su",
+      "size": "330 ml",
+      "price": 3500,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://bodrumgurme.com/media-cache/p/b2/b2a017f5686592184ebe892d28c55154.webp?v=1797081874",
+      "source": "https://bodrumgurme.com/su/bayi/munzur-su"
+    },
+    {
+      "brand": "Munzur Su",
+      "name": "Cam Şişe Su",
+      "size": "750 ml",
+      "price": 6500,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://bodrumgurme.com/media-cache/p/73/734b60883eb311e3a2704fbf9349e23c.webp?v=1797081874",
+      "source": "https://bodrumgurme.com/su/bayi/munzur-su"
+    },
+    {
+      "brand": "Munzur Su",
+      "name": "Bardak Su",
+      "size": "200 ml",
+      "price": 500,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.carmar.com.tr/idea/ei/75/myassets/products/141/munzur-bardak-su-200-cc-60-li-11092937_min.png?revision=1697143329",
+      "source": "https://bodrumgurme.com/su/bayi/munzur-su"
+    },
+    {
+      "brand": "Kardelen Su",
+      "name": "Tek Kullanımlık Doğal Mineralli Su",
+      "size": "19 L",
+      "price": 24000,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.kardelensu.com/storage/products/w500/19-l-tek-kullanimlik-pet-su-6a57739252549159580538.webp",
+      "source": "https://www.kardelensu.com/urunler"
+    },
+    {
+      "brand": "Kardelen Su",
+      "name": "PET Doğal Mineralli Su",
+      "size": "12 L",
+      "price": 14500,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.kardelensu.com/storage/products/w500/12-l-pet-su-6a57709e00e54894757472.webp",
+      "source": "https://www.kardelensu.com/urunler"
+    },
+    {
+      "brand": "Kardelen Su",
+      "name": "PET Doğal Mineralli Su",
+      "size": "10 L",
+      "price": 12000,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.kardelensu.com/storage/products/w500/10-l-pet-su-6a5770ad36ab8779261290.webp",
+      "source": "https://www.kardelensu.com/urunler"
+    },
+    {
+      "brand": "Kardelen Su",
+      "name": "PET Doğal Mineralli Su",
+      "size": "5 L",
+      "price": 5800,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.kardelensu.com/storage/products/w500/5-l-pet-su-6a5770bd9ff04771611062.webp",
+      "source": "https://www.kardelensu.com/urunler"
+    },
+    {
+      "brand": "Kardelen Su",
+      "name": "PET Doğal Mineralli Su",
+      "size": "1,5 L",
+      "price": 2200,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.kardelensu.com/storage/products/w500/1-5-l-pet-su-6a5770cfaca13864972296.webp",
+      "source": "https://www.kardelensu.com/urunler"
+    },
+    {
+      "brand": "Kardelen Su",
+      "name": "PET Doğal Mineralli Su",
+      "size": "1 L",
+      "price": 1900,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.kardelensu.com/storage/products/w500/1-l-pet-su-6a5770deb991a239147922.webp",
+      "source": "https://www.kardelensu.com/urunler"
+    },
+    {
+      "brand": "Kardelen Su",
+      "name": "PET Doğal Mineralli Su",
+      "size": "500 ml",
+      "price": 1100,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.kardelensu.com/storage/products/w500/500-ml-pet-su-6a5770f4e1197655450680.webp",
+      "source": "https://www.kardelensu.com/urunler"
+    },
+    {
+      "brand": "Kardelen Su",
+      "name": "PET Doğal Mineralli Su",
+      "size": "330 ml",
+      "price": 1000,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.kardelensu.com/storage/products/w500/330-ml-pet-su-6a57710291cf5705561695.webp",
+      "source": "https://www.kardelensu.com/urunler"
+    },
+    {
+      "brand": "Kardelen Su",
+      "name": "PET Doğal Mineralli Su",
+      "size": "200 ml",
+      "price": 800,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.kardelensu.com/storage/products/w500/200-ml-pet-su-6a57711341eca717324865.webp",
+      "source": "https://www.kardelensu.com/urunler"
+    },
+    {
+      "brand": "Kardelen Su",
+      "name": "Bardak Su",
+      "size": "200 ml",
+      "price": 400,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.kardelensu.com/storage/products/w500/200-ml-bardak-su-6a5771214edef573955295.webp",
+      "source": "https://www.kardelensu.com/urunler"
+    },
+    {
+      "brand": "Kardelen Su",
+      "name": "Premium PET Su",
+      "size": "400 ml",
+      "price": 1800,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.kardelensu.com/storage/products/w500/0-4-l-premium-pet-su-6a5771311076e967326580.webp",
+      "source": "https://www.kardelensu.com/urunler"
+    },
+    {
+      "brand": "Kardelen Su",
+      "name": "Premium PET Su",
+      "size": "1 L",
+      "price": 3200,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.kardelensu.com/storage/products/w500/1-l-premium-pet-su-6a57713e7ad04045705236.webp",
+      "source": "https://www.kardelensu.com/urunler"
+    },
+    {
+      "brand": "Kardelen Su",
+      "name": "Marmara Kaynak Suyu PET",
+      "size": "500 ml",
+      "price": 1000,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.kardelensu.com/storage/products/w500/500-ml-pet-su-6a7c26971ef40680550088.webp",
+      "source": "https://www.kardelensu.com/urunler"
+    },
+    {
+      "brand": "Kardelen Su",
+      "name": "PET Doğal Kaynak Suyu",
+      "size": "1,5 L",
+      "price": 2000,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.kardelensu.com/storage/products/w500/1-5-l-pet-su-6a5771675907d994773337.webp",
+      "source": "https://www.kardelensu.com/urunler"
+    },
+    {
+      "brand": "Kardelen Su",
+      "name": "Marmara Kaynak Suyu PET",
+      "size": "5 L",
+      "price": 5500,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.kardelensu.com/storage/products/w500/5-l-pet-su-6a6b2fd35755e788484149.webp",
+      "source": "https://www.kardelensu.com/urunler"
+    },
+    {
+      "brand": "Kardelen Su",
+      "name": "Ege Kaynak Suyu PET",
+      "size": "500 ml",
+      "price": 1000,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.kardelensu.com/storage/products/w500/500-ml-pet-su-6a6b06564ebe5589740910.webp",
+      "source": "https://www.kardelensu.com/urunler"
+    },
+    {
+      "brand": "Kardelen Su",
+      "name": "Ege Kaynak Suyu PET",
+      "size": "5 L",
+      "price": 5500,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.kardelensu.com/storage/products/w500/5-l-pet-su-6a6b0684b4c74744545334.webp",
+      "source": "https://www.kardelensu.com/urunler"
+    },
+    {
+      "brand": "Kardelen Su",
+      "name": "Dambıl Doğal Mineralli Su",
+      "size": "3,2 L",
+      "price": 6500,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.kardelensu.com/storage/products/w500/1792654571_3-2-l-pet-dambil-su-6ad9bceb50436124344352.webp",
+      "source": "https://www.kardelensu.com/urunler"
+    },
+    {
+      "brand": "Pürsu",
+      "name": "Cam Şişe Su",
+      "size": "330 ml",
+      "price": 2800,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.pursu.com.tr/assets/images/products/33_karanfil.jpg",
+      "source": "https://www.pursu.com.tr/urunler"
+    },
+    {
+      "brand": "Pürsu",
+      "name": "Cam Şişe Su",
+      "size": "750 ml",
+      "price": 5000,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.pursu.com.tr/assets/images/products/75_keten.jpg",
+      "source": "https://www.pursu.com.tr/urunler"
+    },
+    {
+      "brand": "Pürsu",
+      "name": "Bardak Su",
+      "size": "200 ml",
+      "price": 400,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.pursu.com.tr/assets/images/products/200bardak.jpg",
+      "source": "https://www.pursu.com.tr/urunler"
+    },
+    {
+      "brand": "Pürsu",
+      "name": "Bardak Su",
+      "size": "300 ml",
+      "price": 500,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.pursu.com.tr/assets/images/products/300bardak.jpg",
+      "source": "https://www.pursu.com.tr/urunler"
+    },
+    {
+      "brand": "Pürsu",
+      "name": "PET Şişe Su",
+      "size": "330 ml",
+      "price": 1000,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.pursu.com.tr/assets/images/products/033pet_new.jpg",
+      "source": "https://www.pursu.com.tr/urunler"
+    },
+    {
+      "brand": "Pürsu",
+      "name": "PET Şişe Su",
+      "size": "500 ml",
+      "price": 1200,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.pursu.com.tr/assets/images/products/050_new.jpg",
+      "source": "https://www.pursu.com.tr/urunler"
+    },
+    {
+      "brand": "Pürsu",
+      "name": "PET Şişe Su",
+      "size": "1,5 L",
+      "price": 2200,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.pursu.com.tr/assets/images/products/150pet_new.jpg",
+      "source": "https://www.pursu.com.tr/urunler"
+    },
+    {
+      "brand": "Pürsu",
+      "name": "PET Şişe Su",
+      "size": "5 L",
+      "price": 6000,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.pursu.com.tr/assets/images/products/5lt.jpg",
+      "source": "https://www.pursu.com.tr/urunler"
+    },
+    {
+      "brand": "Pürsu",
+      "name": "Damacana Su (Boş İadeli)",
+      "size": "19 L",
+      "price": 22000,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.pursu.com.tr/assets/images/products/19lt.jpg",
+      "source": "https://www.pursu.com.tr/urunler"
+    },
+    {
+      "brand": "Pürsu",
+      "name": "Cam Damacana Su (Boş İadeli)",
+      "size": "15 L",
+      "price": 26000,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://www.pursu.com.tr/assets/images/products/15cam.jpg",
+      "source": "https://www.pursu.com.tr/urunler"
+    }
+  ]
+}

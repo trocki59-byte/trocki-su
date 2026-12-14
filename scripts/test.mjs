@@ -41,3 +41,17 @@ test('PIN attempts are limited across multiple IPs, with no concurrent bypass',a
  e.sqlite.exec('UPDATE login_attempts SET until=0');
  assert.equal((await login(20,'8642')).status,200);
 });
+test('water catalog has 146 distinct products, all brands, unit price and image or illustrated fallback',()=>{
+ const catalog=JSON.parse(readFileSync(new URL('../catalog/water-products.json',import.meta.url),'utf8')).products;
+ assert.equal(catalog.length,146);
+ assert.equal(new Set(catalog.map(p=>[p.brand,p.name,p.size].join('|'))).size,146);
+ assert.equal(new Set(catalog.map(p=>p.brand)).size,12);
+ assert.ok(catalog.every(p=>Number.isInteger(p.price)&&p.price>0&&p.stock===0&&(!p.photo||p.photo.startsWith('https://'))));
+ const start=page.indexOf('const productPhotos='),end=page.indexOf('function products(',start);
+ assert.ok(start>0&&end>start);
+ const source=page.slice(start,end);
+ const render=runInNewContext(source+';productPhoto',{esc:s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))});
+ for(const p of catalog){const html=render({...p,brand_name:p.brand});assert.ok(html.includes('Temsili görsel'));if(p.photo)assert.ok(html.includes('src="'+p.photo.replaceAll('&','&amp;')+'"'));else assert.ok(!html.includes('<img'))}
+ assert.ok(!render({brand_name:'<script>',name:'Damacana',size:'19 L'}).includes('<script>'));
+ assert.ok(page.slice(end,page.indexOf('function newOrder(',end)).includes('productPhoto(p)'));
+});
