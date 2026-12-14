@@ -22,3 +22,22 @@ test('Pages preflight permits its origin and blocks unrelated origins',async()=>
 test('daily sales statistics count more than 300 completed orders',async()=>{const {e,c,p}=await fixture();const o=await data(e,'/orders','POST',order(c,p));const now=new Date().toISOString(),list=[];for(let i=0;i<305;i++)list.push(e.DB.prepare("INSERT INTO orders (id,request_id,created_by,customer_id,customer_name,phone,address,region,source,payment,note,items,total,status,created_at,delivered_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)").bind('done'+i,crypto.randomUUID(),'root',c.id,c.name,c.phone,c.address,c.region,'Telefon','Nakit','','[]',10000,'Teslim edildi',now,now));await e.DB.batch(list);const stats=await data(e,'/stats');assert.equal(stats.today_orders,306);assert.equal(stats.today_delivered,305);assert.equal(stats.today_total,3050000);assert.equal(stats.active,1)});
 test('stock changing between read and transaction cannot create an order',async()=>{const {e,c,p}=await fixture();const original=e.DB.batch;e.DB.batch=async list=>{await e.DB.prepare('UPDATE products SET stock=0,version=version+1 WHERE id=?').bind(p.id).run();return original(list)};const r=await call(e,'/orders','POST',order(c,p));assert.equal(r.status,409);assert.equal((await data(e,'/orders')).length,0);assert.equal((await data(e,'/products'))[0].stock,0)});
 test('dashboard renders every KPI and sections for zero or populated stats',()=>{const source=page.slice(page.indexOf('function dashboard('),page.indexOf('function customers('));for(const today_orders of [0,1]){const el={innerHTML:''};runInNewContext(source+';dashboard(el)',{el,state:{company:{configured:1},products:[],customers:[],staff:[],user:{role:'admin'}},orders:[],stats:{today_orders,active:1,dispatched:1,today_total:25000,today_delivered:1},heading:()=>'',action:()=>'',empty:()=>'',money:n=>String(n),esc:s=>String(s),today:()=>true,date:()=>''});for(const label of ['Aktif sipariş','Dağıtımda','Bugün teslim edilen tutar','Son siparişler'])assert.ok(el.innerHTML.includes(label),label+' must remain visible')}});
+test('administrator PIN is distinct from server key and only works through login',async()=>{
+ const e=setup();e.ROOT_LOGIN_PIN='8642';
+ assert.equal((await call(e,'/company','GET',null,'root-test-secret')).status,401);
+ assert.equal((await call(e,'/company','GET',null,'8642')).status,401);
+ assert.equal((await call(e,'/login','POST',{username:'yonetici',password:'root-test-secret'},'')).status,401);
+ const session=await data(e,'/login','POST',{username:'yonetici',password:'8642'},'');
+ assert.equal(session.user.role,'admin');assert.equal((await call(e,'/company','GET',null,session.token)).status,200);
+ await data(e,'/staff','POST',{name:'Test dağıtıcı',username:'driver1',role:'driver',password:'PersonelTest123!'},session.token);
+ assert.equal((await data(e,'/login','POST',{username:'driver1',password:'PersonelTest123!'},'')).user.role,'driver');
+});
+test('PIN attempts are limited across multiple IPs, with no concurrent bypass',async()=>{
+ const e=setup();e.ROOT_LOGIN_PIN='8642';
+ const login=(n,p)=>worker.fetch(new Request('https://api.example/api/login',{method:'POST',headers:{'content-type':'application/json','cf-connecting-ip':'198.51.100.'+n},body:JSON.stringify({username:'yonetici',password:p})}),e);
+ const statuses=(await Promise.all(Array.from({length:9},(_,i)=>login(i+1,'7777')))).map(r=>r.status);
+ assert.equal(statuses.filter(s=>s===401).length,5);assert.equal(statuses.filter(s=>s===429).length,4);
+ assert.equal((await login(20,'8642')).status,429);
+ e.sqlite.exec('UPDATE login_attempts SET until=0');
+ assert.equal((await login(20,'8642')).status,200);
+});

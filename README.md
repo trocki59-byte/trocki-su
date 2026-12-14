@@ -14,7 +14,7 @@ WhatsApp siparişleri elle kaydedilir; WhatsApp hesabına otomatik erişim veya 
 
 ## Giriş ve roller
 
-İlk yönetici kullanıcı adı `yonetici`; parolası yalnızca sunucudaki `ADMIN_KEY` sırrıdır ve kaynak kodda bulunmaz. Yönetici yeni yönetici, satış personeli ve dağıtıcı hesapları açabilir. Personel parolaları PBKDF2 ile özetlenir. Oturum anahtarlarının yalnızca SHA-256 özeti sunucuda saklanır, oturum 12 saatte sona erer. Hesap pasife alındığında veya parolası/yetkisi değiştiğinde oturumları iptal edilir.
+İlk yönetici kullanıcı adı `yonetici`; ilk kurulum parolası sunucudaki `ADMIN_KEY` sırrıdır. Dört haneli giriş istenirse yalnızca sunucu ortamındaki gizli `ROOT_LOGIN_PIN` tanımlanır. Bu durumda eski kurulum parolası ve doğrudan yönetici anahtarıyla API girişi kapanır; kısa parola sadece oturum açmak için geçerlidir ve tüm IP’ler için toplam beş hatalı denemeden sonra 15 dakikalık bekleme uygulanır. Gizli değerler kaynak kodda bulunmaz. Yönetici yeni yönetici, satış personeli ve dağıtıcı hesapları açabilir. Personel parolaları PBKDF2 ile özetlenir. Oturum anahtarlarının yalnızca SHA-256 özeti sunucuda saklanır, oturum 12 saatte sona erer. Hesap pasife alındığında veya parolası/yetkisi değiştiğinde oturumları iptal edilir.
 
 ## Bağımsız şirket kurulumu
 

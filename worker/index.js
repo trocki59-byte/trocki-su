@@ -9,17 +9,31 @@ function phone(v){let p=str(v,30).replace(/\D/g,'');if(p.startsWith('90')&&p.len
 const admin=u=>{if(u.role!=='admin')fail('Bu işlem yönetici yetkisi gerektirir.',403)};
 const sales=u=>{if(u.role==='driver')fail('Bu işlem satış personeli yetkisi gerektirir.',403)};
 const publicStaff='id,name,username,role,phone,active';
-async function identify(request,env){const key=request.headers.get('x-staff-key')||request.headers.get('authorization')?.replace(/^Bearer /,'');if(!key)fail('Giriş yapmanız gerekiyor.',401);if(env.ADMIN_KEY&&key===env.ADMIN_KEY)return {id:'root',name:'Yönetici',role:'admin'};const session=await env.DB.prepare('SELECT staff_id FROM sessions WHERE token_hash=? AND expires>?').bind(await sha(key),Date.now()).first();if(!session)fail('Oturumunuz sona erdi. Yeniden giriş yapın.',401);if(session.staff_id==='root')return {id:'root',name:'Yönetici',role:'admin'};const user=await env.DB.prepare('SELECT '+publicStaff+' FROM staff WHERE id=? AND active=1').bind(session.staff_id).first();if(!user)fail('Personel hesabı aktif değil.',401);return user;}
+// A configured login PIN is separate from the long bootstrap/server key.
+// Reserve the attempt atomically across IPs before testing a short PIN.
+const pinEnabled=env=>env.ROOT_LOGIN_PIN!==undefined&&env.ROOT_LOGIN_PIN!==null;
+const rootAttemptId='root-pin-account-v1';
+async function reserveRootAttempt(db,now){
+ const until=now+900000;
+ const r=await db.prepare('INSERT INTO login_attempts (id,count,until) VALUES (?,1,?) ON CONFLICT(id) DO UPDATE SET count=CASE WHEN login_attempts.until<=? THEN 1 ELSE login_attempts.count+1 END,until=CASE WHEN login_attempts.until<=? THEN excluded.until ELSE login_attempts.until END WHERE login_attempts.until<=? OR login_attempts.count<5').bind(rootAttemptId,until,now,now,now).run();
+ if(!r.meta.changes)fail('Çok fazla hatalı giriş. 15 dakika sonra yeniden deneyin.',429);
+}
+async function identify(request,env){const key=request.headers.get('x-staff-key')||request.headers.get('authorization')?.replace(/^Bearer /,'');if(!key)fail('Giriş yapmanız gerekiyor.',401);if(!pinEnabled(env)&&env.ADMIN_KEY&&key===env.ADMIN_KEY)return {id:'root',name:'Yönetici',role:'admin'};const session=await env.DB.prepare('SELECT staff_id FROM sessions WHERE token_hash=? AND expires>?').bind(await sha(key),Date.now()).first();if(!session)fail('Oturumunuz sona erdi. Yeniden giriş yapın.',401);if(session.staff_id==='root')return {id:'root',name:'Yönetici',role:'admin'};const user=await env.DB.prepare('SELECT '+publicStaff+' FROM staff WHERE id=? AND active=1').bind(session.staff_id).first();if(!user)fail('Personel hesabı aktif değil.',401);return user;}
 async function api(request,env,url){
  const db=env.DB,path=url.pathname.slice(4),method=request.method;
  if(!db)fail('Veritabanı henüz hazır değil.',503);
  if(path==='/login'&&method==='POST'){
   const b=await request.json(),username=str(b.username,50).toLowerCase(),password=typeof b.password==='string'?b.password:'';
   const ip=request.headers.get('cf-connecting-ip')||'local',attemptId=await sha(ip+'|'+username),now=Date.now();const attempts=await db.prepare('SELECT * FROM login_attempts WHERE id=?').bind(attemptId).first();if(attempts&&attempts.until>now&&attempts.count>=10)fail('Çok fazla hatalı giriş. 15 dakika sonra yeniden deneyin.',429);
-  let user=null;if(username==='yonetici'&&env.ADMIN_KEY&&password===env.ADMIN_KEY)user={id:'root',name:'Yönetici',role:'admin'};
-  else{const s=await db.prepare('SELECT * FROM staff WHERE username=? AND active=1').bind(username).first();if(s&&password.length<=200&&(await passwordHash(password,s.salt))===s.password_hash)user={id:s.id,name:s.name,role:s.role};}
+  let user=null;
+  if(username==='yonetici'){
+   if(pinEnabled(env)){
+    await reserveRootAttempt(db,now);
+    if(/^\d{4}$/.test(env.ROOT_LOGIN_PIN)&&password===env.ROOT_LOGIN_PIN)user={id:'root',name:'Yönetici',role:'admin'};
+   }else if(env.ADMIN_KEY&&password===env.ADMIN_KEY)user={id:'root',name:'Yönetici',role:'admin'};
+  }else{const s=await db.prepare('SELECT * FROM staff WHERE username=? AND active=1').bind(username).first();if(s&&password.length<=200&&(await passwordHash(password,s.salt))===s.password_hash)user={id:s.id,name:s.name,role:s.role};}
   if(!user){await db.prepare('INSERT INTO login_attempts (id,count,until) VALUES (?,?,?) ON CONFLICT(id) DO UPDATE SET count=excluded.count,until=excluded.until').bind(attemptId,attempts&&attempts.until>now?attempts.count+1:1,attempts&&attempts.until>now?attempts.until:now+900000).run();fail('Kullanıcı adı veya parola yanlış.',401)}
-  await db.prepare('DELETE FROM login_attempts WHERE id=?').bind(attemptId).run();const token=crypto.randomUUID()+crypto.randomUUID();await db.prepare('DELETE FROM sessions WHERE expires<?').bind(now).run();await db.prepare('INSERT INTO sessions VALUES (?,?,?)').bind(await sha(token),user.id,now+43200000).run();return json({token,user});
+  await db.prepare('DELETE FROM login_attempts WHERE id=?').bind(attemptId).run();if(username==='yonetici'&&pinEnabled(env))await db.prepare('DELETE FROM login_attempts WHERE id=?').bind(rootAttemptId).run();const token=crypto.randomUUID()+crypto.randomUUID();await db.prepare('DELETE FROM sessions WHERE expires<?').bind(now).run();await db.prepare('INSERT INTO sessions VALUES (?,?,?)').bind(await sha(token),user.id,now+43200000).run();return json({token,user});
  }
  const user=await identify(request,env);
  if(path==='/session')return json({user});
