@@ -1,0 +1,57 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync} from 'node:fs';
+import platform,{managerPage,memberPage} from '../worker/platform.js';
+import {tenantDB,scopeSQL} from '../worker/tenant-db.js';
+const setup=()=>{const sqlite=new DatabaseSync(':memory:');sqlite.exec('PRAGMA foreign_keys=ON');sqlite.exec(readFileSync(new URL('../drizzle/0000_platform.sql',import.meta.url),'utf8'));const DB={prepare(sql){return {sql,args:[],bind(...a){this.args=a;return this},async first(){return sqlite.prepare(sql).get(...this.args)||null},async all(){return {results:sqlite.prepare(sql).all(...this.args)}},async run(){let r=sqlite.prepare(sql).run(...this.args);return {meta:{changes:r.changes}}}}},async batch(stmts){sqlite.exec('BEGIN');try{const out=stmts.map(s=>({meta:{changes:sqlite.prepare(s.sql).run(...s.args).changes}}));sqlite.exec('COMMIT');return out}catch(e){sqlite.exec('ROLLBACK');throw e}}};return {DB,sqlite}}
+const req=(e,path,method='GET',body,token='',customer=false,origin='')=>platform.fetch(new Request('https://platform.example'+path,{method,headers:{'content-type':'application/json',...(token?{[customer?'x-customer-key':'x-staff-key']:token}:{}),...(origin?{origin}:{})},body:body?JSON.stringify(body):undefined}),e)
+async function api(e,path,method,body,token,customer){const r=await req(e,path,method,body,token,customer);const d=await r.json();assert.ok(r.ok,JSON.stringify({path,status:r.status,d}));return d}
+const reg=(slug,name,password,seed=false)=>({slug,name,password,seed,phone:'02121234567',address:'Örnek İşletme Adresi',regions:'Merkez\nSahil'});
+const create=async(e,slug,name,pass,seed=false)=>api(e,'/api/platform/register','POST',reg(slug,name,pass,seed));
+const tenant=(s,path)=>'/t/'+s+'/api'+path;
+const login=(e,s,password)=>api(e,tenant(s,'/login'),'POST',{username:'yonetici',password});
+test('self-registration creates two independent company workspaces and optional catalog automatically',async()=>{
+ const e=setup(),a=await create(e,'test-firma-a','Firma A Su','FirmaA!123',true),b=await create(e,'test-firma-b','Firma B Su','FirmaB!456');
+ assert.equal(a.seeded,163);assert.equal(b.seeded,0);assert.ok(!('root_hash'in a));
+ assert.equal((await req(e,'/api/platform/register','POST',reg('test-firma-a','Başka','Deneme1234'))).status,409);
+ const ka=(await login(e,a.slug,'FirmaA!123')).token,kb=(await login(e,b.slug,'FirmaB!456')).token;
+ assert.equal((await req(e,tenant(a.slug,'/login'),'POST',{username:'yonetici',password:'FirmaB!456'})).status,401);
+ assert.equal((await req(e,tenant(b.slug,'/company'),'GET',null,ka)).status,401);
+ const pa=await api(e,tenant(a.slug,'/products'),'GET',null,ka),pb=await api(e,tenant(b.slug,'/products'),'GET',null,kb);
+ assert.equal(pa.length,163);assert.equal(pb.length,0);assert.ok(pa.every(p=>p.stock===0));assert.ok(!('tenant_id' in pa[0]));
+ const ca=await api(e,tenant(a.slug,'/customer/catalog')),cb=await api(e,tenant(b.slug,'/customer/catalog'));assert.equal(ca.company.name,'Firma A Su');assert.equal(cb.company.name,'Firma B Su');
+ assert.equal((await api(e,'/api/platform/lookup?firma=test-firma-a')).name,'Firma A Su');
+ assert.equal((await req(e,'/api/platform/lookup?firma=missing')).status,404);
+ assert.equal(e.sqlite.prepare('SELECT COUNT(*) AS n FROM tenants').get().n,2);
+});
+test('cross-tenant customer, products, staff, orders, notification and collection boundaries are enforced',async()=>{
+ const e=setup();const a='abc-su',b='xyz-su';await create(e,a,'ABC Su','FirmaA!123');await create(e,b,'XYZ Su','FirmaB!456');
+ const ka=(await login(e,a,'FirmaA!123')).token,kb=(await login(e,b,'FirmaB!456')).token;
+ const ba=await api(e,tenant(a,'/brands'),'POST',{name:'Sultan Su'},ka),bb=await api(e,tenant(b,'/brands'),'POST',{name:'Sultan Su'},kb);assert.notEqual(ba.id,bb.id);
+ const pa=await api(e,tenant(a,'/products'),'POST',{brand_id:ba.id,name:'Damacana',size:'19 L',price:15000,stock:5},ka);
+ const pb=await api(e,tenant(b,'/products'),'POST',{brand_id:bb.id,name:'Damacana',size:'19 L',price:18500,stock:6},kb);
+ assert.equal((await req(e,tenant(b,'/products'),'POST',{id:pa.id,version:pa.version,brand_id:bb.id,name:pa.name,size:pa.size,price:1,stock:99},kb)).status,409);
+ const input={first_name:'Test',last_name:'Müşteri',phone:'05321110000',address:'Test Sokak No 12 Daire 4',region:'Merkez',password:'Musteri123!'};const ma=await api(e,tenant(a,'/customer/signup'),'POST',input),mb=await api(e,tenant(b,'/customer/signup'),'POST',input);
+ assert.notEqual(ma.member.customer_id,mb.member.customer_id);assert.equal((await req(e,tenant(b,'/customer/orders'),'GET',null,ma.token,true)).status,401);
+ const oa=await api(e,tenant(a,'/customer/orders'),'POST',{request_id:crypto.randomUUID(),payment:'Nakit',items:[{product_id:pa.id,qty:2}]},ma.token,true);
+ assert.equal((await req(e,tenant(b,'/customer/orders'),'POST',{request_id:crypto.randomUUID(),payment:'Nakit',items:[{product_id:pa.id,qty:1}]},mb.token,true)).status,400);
+ assert.equal((await api(e,tenant(a,'/notifications'),'GET',null,ka)).count,1);assert.equal((await api(e,tenant(b,'/notifications'),'GET',null,kb)).count,0);
+ assert.equal((await api(e,tenant(b,'/orders'),'GET',null,kb)).length,0);
+ assert.equal((await api(e,tenant(a,'/orders'),'GET',null,ka))[0].id,oa.id);
+ assert.equal((await req(e,tenant(b,'/orders/'+oa.id),'PATCH',{status:'Teslim edildi',self_delivery:true,version:0},kb)).status,404);
+ assert.equal((await api(e,tenant(b,'/products'),'GET',null,kb))[0].stock,6);
+ assert.equal((await api(e,tenant(a,'/products'),'GET',null,ka))[0].stock,3);
+ assert.equal((await api(e,tenant(a,'/collections?kind=pending'),'GET',null,ka))[0].total,30000);
+ assert.equal((await api(e,tenant(b,'/collections?kind=pending'),'GET',null,kb)).length,0);
+ await api(e,tenant(a,'/orders/'+oa.id),'PATCH',{status:'Teslim edildi',self_delivery:true,version:0},ka);
+ await api(e,tenant(a,'/collections'),'POST',{order_id:oa.id,method:'Nakit'},ka);
+ assert.equal((await api(e,tenant(a,'/stats'),'GET',null,ka)).today_collected_total,30000);assert.equal((await api(e,tenant(b,'/stats'),'GET',null,kb)).today_collected_total,0);
+ await api(e,tenant(b,'/notifications/read'),'POST',{all:true},kb);assert.equal((await api(e,tenant(a,'/notifications'),'GET',null,ka)).count,1);
+ assert.equal((await api(e,tenant(b,'/customer/orders'),'GET',null,mb.token,true)).length,0);assert.equal((await api(e,tenant(a,'/customer/orders'),'GET',null,ma.token,true))[0].status,'Teslim edildi');
+});
+test('missing or invalid firm never reaches existing company storage, scoped SQL rejects unscoped commands',async()=>{
+ const e=setup();assert.equal((await req(e,'/t/nonexist/api/customer/catalog')).status,404);assert.equal((await req(e,'/api/orders')).status,404);
+ assert.throws(()=>scopeSQL('SELECT * FROM tenants','aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'));assert.throws(()=>scopeSQL('SELECT * FROM orders','invalid'));assert.throws(()=>scopeSQL('UPDATE orders SET status=?','aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'));
+ assert.ok(managerPage.includes("'trocki-platform-token:'+firmaCode"));assert.ok(memberPage.includes("'trocki-platform-customer-token:'+firmaCode"));assert.ok(managerPage.includes("+'/t/'+encodeURIComponent(firmaCode)"));
+});

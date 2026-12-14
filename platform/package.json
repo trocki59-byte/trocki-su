@@ -1,0 +1,1 @@
+{"name":"trocki-su-firma-platformu","private":true,"type":"module","scripts":{"test":"node --test scripts/base.test.mjs scripts/platform.test.mjs","build":"node scripts/build.mjs"}}

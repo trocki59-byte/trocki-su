@@ -5,3 +5,6 @@ const {api_base}=JSON.parse(readFileSync('deployment.json','utf8'));if(!/^https:
 mkdirSync('pages-dist',{recursive:true});writeFileSync('pages-dist/index.html',page.replace('name="api-base" content=""','name="api-base" content="'+api_base+'"'));writeFileSync('pages-dist/.nojekyll','');console.log('Troçki Su Pages client built.');
 
 mkdirSync('pages-dist/musteri',{recursive:true});writeFileSync('pages-dist/musteri/index.html',customerPage.replace('name="api-base" content=""','name="api-base" content="'+api_base+'"'));writeFileSync('pages-dist/musteri/icon.svg',customerIcon);writeFileSync('pages-dist/musteri/manifest.webmanifest',customerManifest);console.log('Customer Pages client built.');
+
+import {buildPlatformPages} from "../platform/scripts/build-pages.mjs";
+buildPlatformPages("pages-dist/firmalar");
