@@ -176,3 +176,9 @@ test('customer checkout rejects a stale displayed total and stock remains unchan
  assert.equal((await data(e,'/reports?kind=today'))[0].channel,'Online');assert.equal((await data(e,'/notifications')).count,1);
  assert.equal((await call(e,'/notifications','GET',null,m.token)).status,401);
 });
+test('customer script is scoped to avoid protected browser globals and starts loading',async()=>{
+ const {customerPage}=await import('../worker/customer-ui.js');const source=customerPage.match(/<script>([\s\S]*?)<\/script>/)[1];
+ const sandbox={document:{querySelector:()=>({content:'',innerHTML:''}),addEventListener:()=>{}},localStorage:{getItem:()=>null},sessionStorage:{getItem:()=>null},crypto,fetch:()=>new Promise(()=>{})};
+ for(const key of ['top','screen','history'])Object.defineProperty(sandbox,key,{value:{},writable:false,configurable:false});
+ assert.doesNotThrow(()=>runInNewContext(source,sandbox));
+});
