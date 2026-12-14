@@ -41,11 +41,11 @@ test('PIN attempts are limited across multiple IPs, with no concurrent bypass',a
  e.sqlite.exec('UPDATE login_attempts SET until=0');
  assert.equal((await login(20,'8642')).status,200);
 });
-test('water catalog has 146 distinct products, all brands, unit price and image or illustrated fallback',()=>{
+test('water catalog has 163 distinct products, all brands, unit price and image or illustrated fallback',()=>{
  const catalog=JSON.parse(readFileSync(new URL('../catalog/water-products.json',import.meta.url),'utf8')).products;
- assert.equal(catalog.length,146);
- assert.equal(new Set(catalog.map(p=>[p.brand,p.name,p.size].join('|'))).size,146);
- assert.equal(new Set(catalog.map(p=>p.brand)).size,12);
+ assert.equal(catalog.length,163);
+ assert.equal(new Set(catalog.map(p=>[p.brand,p.name,p.size].join('|'))).size,163);
+ assert.equal(new Set(catalog.map(p=>p.brand)).size,13);
  assert.ok(catalog.every(p=>Number.isInteger(p.price)&&p.price>0&&p.stock===0&&(!p.photo||p.photo.startsWith('https://'))));
  const start=page.indexOf('const productPhotos='),end=page.indexOf('function products(',start);
  assert.ok(start>0&&end>start);

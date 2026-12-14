@@ -7,7 +7,9 @@
     "https://haberpress.net/damacana-su-fiyatlari/",
     "https://uyguno.com/su",
     "https://ucuzalalim.tr/marka/erikli.html",
-    "https://ucuzalalim.tr/marka/hamidiye.html"
+    "https://ucuzalalim.tr/marka/hamidiye.html",
+    "https://sultansueskisehir.com/",
+    "https://www.yemeksepeti.com/shop/fq00/sultan-su-fq00"
   ],
   "products": [
     {
@@ -1469,6 +1471,176 @@
       "active": 1,
       "photo": "https://www.pursu.com.tr/assets/images/products/15cam.jpg",
       "source": "https://www.pursu.com.tr/urunler"
+    },
+    {
+      "brand": "Sultan Su",
+      "name": "Dumbbell PET Su",
+      "size": "1.5 L",
+      "price": 5500,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://sultanicecek.com.tr/photos/6afae595de7f1.png",
+      "source": "https://sultanicecek.com.tr/tr/sultan-dogal-kaynak-sulari"
+    },
+    {
+      "brand": "Sultan Su",
+      "name": "Diamond PET Su",
+      "size": "1 L",
+      "price": 3200,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://sultanicecek.com.tr/photos/6a1fe234cd04b.png",
+      "source": "https://sultanicecek.com.tr/tr/sultan-dogal-kaynak-sulari"
+    },
+    {
+      "brand": "Sultan Su",
+      "name": "Premium Pembe PET Su",
+      "size": "400 ml",
+      "price": 1800,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://sultanicecek.com.tr/photos/69b1609ff3287.png",
+      "source": "https://sultanicecek.com.tr/tr/sultan-dogal-kaynak-sulari"
+    },
+    {
+      "brand": "Sultan Su",
+      "name": "Premium PET Su",
+      "size": "400 ml",
+      "price": 1800,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://sultanicecek.com.tr/photos/6784c3c381202.png",
+      "source": "https://sultanicecek.com.tr/tr/sultan-dogal-kaynak-sulari"
+    },
+    {
+      "brand": "Sultan Su",
+      "name": "Premium PET Su",
+      "size": "800 ml",
+      "price": 2800,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://sultanicecek.com.tr/photos/6784c41bdb1f4.png",
+      "source": "https://sultanicecek.com.tr/tr/sultan-dogal-kaynak-sulari"
+    },
+    {
+      "brand": "Sultan Su",
+      "name": "Cam Şişe Su",
+      "size": "330 ml",
+      "price": 2800,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://sultanicecek.com.tr/photos/6752cdb98fbce.png",
+      "source": "https://sultanicecek.com.tr/tr/sultan-dogal-kaynak-sulari"
+    },
+    {
+      "brand": "Sultan Su",
+      "name": "Cam Şişe Su",
+      "size": "750 ml",
+      "price": 4800,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://sultanicecek.com.tr/photos/6752ce1befdb4.png",
+      "source": "https://sultanicecek.com.tr/tr/sultan-dogal-kaynak-sulari"
+    },
+    {
+      "brand": "Sultan Su",
+      "name": "PET Şişe Su",
+      "size": "250 ml",
+      "price": 700,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://sultanicecek.com.tr/photos/67850ed76f95a.png",
+      "source": "https://sultanicecek.com.tr/tr/sultan-dogal-kaynak-sulari"
+    },
+    {
+      "brand": "Sultan Su",
+      "name": "PET Şişe Su",
+      "size": "330 ml",
+      "price": 1000,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://sultanicecek.com.tr/photos/67850df808205.png",
+      "source": "https://sultanicecek.com.tr/tr/sultan-dogal-kaynak-sulari"
+    },
+    {
+      "brand": "Sultan Su",
+      "name": "PET Şişe Su",
+      "size": "500 ml",
+      "price": 1200,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://sultanicecek.com.tr/photos/677e2e9b07f52.png",
+      "source": "https://sultanicecek.com.tr/tr/sultan-dogal-kaynak-sulari"
+    },
+    {
+      "brand": "Sultan Su",
+      "name": "Bardak Su",
+      "size": "200 ml",
+      "price": 400,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://sultanicecek.com.tr/photos/6752cceac315e.png",
+      "source": "https://sultanicecek.com.tr/tr/sultan-dogal-kaynak-sulari"
+    },
+    {
+      "brand": "Sultan Su",
+      "name": "PET Şişe Su",
+      "size": "1 L",
+      "price": 2000,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://sultanicecek.com.tr/photos/67850e9c26d8d.png",
+      "source": "https://sultanicecek.com.tr/tr/sultan-dogal-kaynak-sulari"
+    },
+    {
+      "brand": "Sultan Su",
+      "name": "PET Şişe Su",
+      "size": "1.5 L",
+      "price": 2500,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://sultanicecek.com.tr/photos/6752cef034b6b.png",
+      "source": "https://sultanicecek.com.tr/tr/sultan-dogal-kaynak-sulari"
+    },
+    {
+      "brand": "Sultan Su",
+      "name": "PET Şişe Su",
+      "size": "5 L",
+      "price": 6500,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://sultanicecek.com.tr/photos/67850d0c5533e.png",
+      "source": "https://sultanicecek.com.tr/tr/sultan-dogal-kaynak-sulari"
+    },
+    {
+      "brand": "Sultan Su",
+      "name": "PET Şişe Su",
+      "size": "12 L",
+      "price": 12500,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://sultanicecek.com.tr/photos/6a8c0758c7028.webp",
+      "source": "https://sultanicecek.com.tr/tr/sultan-dogal-kaynak-sulari"
+    },
+    {
+      "brand": "Sultan Su",
+      "name": "PET Damacana Su (Tek Kullanımlık)",
+      "size": "19 L",
+      "price": 21000,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://sultanicecek.com.tr/photos/67850cd32b1ff.png",
+      "source": "https://sultanicecek.com.tr/tr/sultan-dogal-kaynak-sulari"
+    },
+    {
+      "brand": "Sultan Su",
+      "name": "Damacana Su (Boş İadeli)",
+      "size": "19 L",
+      "price": 18500,
+      "stock": 0,
+      "active": 1,
+      "photo": "https://sultanicecek.com.tr/photos/67850cf29089f.png",
+      "source": "https://sultanicecek.com.tr/tr/sultan-dogal-kaynak-sulari"
     }
   ]
 }
