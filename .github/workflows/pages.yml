@@ -1,4 +1,4 @@
-name: GitHub Pages yayını
+name: Troçki Su yayını
 on:
   push:
     branches: [main]
@@ -18,8 +18,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --test worker/api.test.mjs scripts/theme.test.mjs scripts/cors.test.mjs
-      - run: node scripts/check-ui.mjs
+      - run: node --test scripts/test.mjs
+      - run: node scripts/build.mjs
       - run: node scripts/build-pages.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
@@ -32,6 +32,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Publish
+      - name: Yayınla
         id: deployment
         uses: actions/deploy-pages@v4

@@ -1,11 +1,7 @@
 dist/
 pages-dist/
-site.tar.gz
-.env
-.env.*
-!.env.example
-.dev.vars
 node_modules/
-.wrangler/
-*.sqlite
-*.sqlite-*
+.env*
+.dev.vars
+*.sqlite*
+*.tar.gz
