@@ -73,3 +73,11 @@ test('15-day trial preserves data and requires firm-specific activation',async()
  assert.equal((await api(e,tenant(a,'/brands'),'GET',null,ka))[0].name,'Kalıcı Marka');
  assert.equal((await api(e,tenant(b,'/license'))).paid,false);
 });
+
+test('multiple legitimate trial registrations are allowed and duplicates do not consume quota',async()=>{
+ const e=setup();
+ for(let i=0;i<8;i++)await create(e,'shared-ip-'+i,'Deneme '+i,'PrivateRecovery1234');
+ for(let i=0;i<45;i++)assert.equal((await req(e,'/api/platform/register','POST',reg('shared-ip-0','Tekrar','PrivateRecovery1234'))).status,409);
+ await create(e,'shared-ip-new','Yeni deneme','PrivateRecovery1234');
+ assert.equal(e.sqlite.prepare("SELECT count FROM platform_limits WHERE id NOT LIKE 'license-%'").get().count,9);
+});
