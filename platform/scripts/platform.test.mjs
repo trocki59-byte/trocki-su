@@ -113,3 +113,14 @@ test('installable company and customer manifests have independent firm-scoped st
  const e=setup(),r=await req(e,'/app-manifest?role=sirket&firma=pwa-firma-a&entry=pages');assert.equal(r.status,200);assert.equal((await r.json()).id,a.id);
  assert.equal((await req(e,'/musteri/sw.js')).status,200);assert.equal((await req(e,'/app-manifest?role=wrong&firma=pwa-firma-a')).status,400)
 });
+
+test('saved firm resumes from platform page instead of restarting a trial',async()=>{
+ const {platformPage}=await import('../worker/platform-home.js');const {runInNewContext}=await import('node:vm');
+ const startup=[...platformPage.matchAll(/<script>([\s\S]*?)<\/script>/g)][0][1];
+ const simulate=(entries,query='')=>{let target='';const m=new Map(Object.entries(entries));const storage={getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,v),key:i=>[...m.keys()][i],get length(){return m.size}};runInNewContext(startup,{URL,URLSearchParams,localStorage:storage,sessionStorage:{getItem:()=>null},location:{href:'https://trocki59-byte.github.io/trocki-su/firmalar/'+query,search:query,replace:u=>target=u}});return target};
+ const saved={'trocki-last-firma':'firma-test','trocki-device-recovery:firma-test':'device-secret'};
+ assert.equal(simulate(saved),'https://trocki59-byte.github.io/trocki-su/firmalar/sirket/?firma=firma-test');
+ assert.equal(simulate({'trocki-device-recovery:firma-test':'device-secret'}),'https://trocki59-byte.github.io/trocki-su/firmalar/sirket/?firma=firma-test');
+ assert.equal(simulate(saved,'?yeni=1'),'');assert.equal(simulate(saved,'?cikis=1'),'');assert.equal(simulate({'trocki-last-firma':'firma-test'}),'');
+ assert.ok(managerPage.includes("location.assign('../?cikis=1')"));assert.ok(managerPage.includes('../?yeni=1'));
+});
