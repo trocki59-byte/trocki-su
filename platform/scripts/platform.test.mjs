@@ -19,7 +19,7 @@ test('self-registration creates two independent company workspaces and optional 
  assert.equal((await req(e,tenant(a.slug,'/login'),'POST',{username:'yonetici',password:'FirmaB!456'})).status,401);
  assert.equal((await req(e,tenant(b.slug,'/company'),'GET',null,ka)).status,401);
  const pa=await api(e,tenant(a.slug,'/products'),'GET',null,ka),pb=await api(e,tenant(b.slug,'/products'),'GET',null,kb);
- assert.equal(pa.length,163);assert.equal(pb.length,0);assert.ok(pa.every(p=>p.stock===0));assert.ok(!('tenant_id' in pa[0]));
+ assert.equal(pa.length,163);assert.equal(pb.length,0);assert.ok(pa.every(p=>p.stock===10));assert.ok(!('tenant_id' in pa[0]));
  const ca=await api(e,tenant(a.slug,'/customer/catalog')),cb=await api(e,tenant(b.slug,'/customer/catalog'));assert.equal(ca.company.name,'Firma A Su');assert.equal(cb.company.name,'Firma B Su');
  assert.equal((await api(e,'/api/platform/lookup?firma=test-firma-a')).name,'Firma A Su');
  assert.equal((await req(e,'/api/platform/lookup?firma=missing')).status,404);
@@ -80,4 +80,28 @@ test('multiple legitimate trial registrations are allowed and duplicates do not 
  for(let i=0;i<45;i++)assert.equal((await req(e,'/api/platform/register','POST',reg('shared-ip-0','Tekrar','PrivateRecovery1234'))).status,409);
  await create(e,'shared-ip-new','Yeni deneme','PrivateRecovery1234');
  assert.equal(e.sqlite.prepare("SELECT count FROM platform_limits WHERE id NOT LIKE 'license-%'").get().count,9);
+});
+
+test('trial catalog starts with 10 and bulk initialization is tenant-bound, admin-only and preserves positive stock',async()=>{
+ const e=setup();const a='stok-test-a',b='stok-test-b';await create(e,a,'A Su','Password12345',true);await create(e,b,'B Su','Password12346',true);
+ const ka=(await login(e,a,'Password12345')).token,kb=(await login(e,b,'Password12346')).token;
+ const pa=await api(e,tenant(a,'/products'),'GET',null,ka);
+ assert.equal(pa.length,163);assert.ok(pa.every(p=>p.stock===10));
+ const row=pa[0];const firm=e.sqlite.prepare('SELECT id FROM tenants WHERE slug=?').get(a);
+ e.sqlite.prepare('UPDATE products SET stock=0 WHERE tenant_id=? AND id=?').run(firm.id,row.id);
+ assert.equal((await req(e,tenant(a,'/stock/initialize'),'POST',{})).status,401);
+ assert.equal((await req(e,tenant(a,'/stock/initialize'),'POST',{},kb)).status,401);
+ assert.equal((await api(e,tenant(a,'/stock/initialize'),'POST',{},ka)).updated,1);
+ assert.equal((await api(e,tenant(a,'/stock/initialize'),'POST',{},ka)).updated,0);
+ assert.ok((await api(e,tenant(b,'/products'),'GET',null,kb)).every(p=>p.stock===10));
+ assert.ok(managerPage.includes('Boş stokları 10 yap'));
+});
+
+test('customer link is visible in manager panel; customer membership does not need a separate license',async()=>{
+ const e=setup();const a='customer-link-demo';await create(e,a,'Link Su','Recovery123456',true);
+ assert.ok(managerPage.includes('Müşteri sipariş bağlantınız'));assert.ok(managerPage.includes('Müşteri linkini kopyala'));assert.ok(managerPage.includes("new URL('../musteri/?firma='"));
+ const cat=await api(e,tenant(a,'/customer/catalog'));assert.equal(cat.products.length,163);assert.ok(cat.products.every(p=>p.available));
+ e.sqlite.prepare('UPDATE tenants SET created_at=? WHERE slug=?').run(new Date(Date.now()-16*86400000).toISOString(),a);
+ assert.equal((await req(e,tenant(a,'/customer/catalog'))).status,200);
+ assert.equal((await req(e,tenant(a,'/customer/orders'),'POST',{})).status,409);
 });

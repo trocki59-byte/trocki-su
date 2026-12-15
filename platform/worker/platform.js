@@ -24,7 +24,7 @@ async function createFirm(db,b,ip){
  if(!limit.meta.changes)platformError('Bir saat içinde çok sayıda firma açıldı. Mevcut firmanızı kullanın veya daha sonra tekrar deneyin.',429);
  const id=crypto.randomUUID().replaceAll('-',''),salt=crypto.randomUUID(),hash=await platformHash(pass,salt);
  const list=[db.prepare('INSERT INTO tenants(id,slug,root_hash,root_salt,created_at) VALUES(?,?,?,?,?)').bind(id,slug,hash,salt,new Date().toISOString()),db.prepare('INSERT INTO company(tenant_id,id,name,phone,address,regions,configured) VALUES(?,1,?,?,?,?,1)').bind(id,name,phone,address,regions)];
- if(b.seed===true){const brands=new Map([...new Set(sampleCatalog.map(p=>p.brand))].map(n=>[n,crypto.randomUUID()]));const bRows=[...brands].map(([name,bid])=>[id,bid,name]);list.push(db.prepare('INSERT INTO brands(tenant_id,id,name) VALUES '+bRows.map(()=>'(?,?,?)').join(',')).bind(...bRows.flat()));for(let i=0;i<sampleCatalog.length;i+=10){const chunk=sampleCatalog.slice(i,i+10);list.push(db.prepare('INSERT INTO products(tenant_id,id,brand_id,name,size,price,stock,active) VALUES '+chunk.map(()=>'(?,?,?,?,?,?,0,1)').join(',')).bind(...chunk.flatMap(p=>[id,crypto.randomUUID(),brands.get(p.brand),p.name,p.size,p.price])))}}
+ if(b.seed===true){const brands=new Map([...new Set(sampleCatalog.map(p=>p.brand))].map(n=>[n,crypto.randomUUID()]));const bRows=[...brands].map(([name,bid])=>[id,bid,name]);list.push(db.prepare('INSERT INTO brands(tenant_id,id,name) VALUES '+bRows.map(()=>'(?,?,?)').join(',')).bind(...bRows.flat()));for(let i=0;i<sampleCatalog.length;i+=10){const chunk=sampleCatalog.slice(i,i+10);list.push(db.prepare('INSERT INTO products(tenant_id,id,brand_id,name,size,price,stock,active) VALUES '+chunk.map(()=>'(?,?,?,?,?,?,10,1)').join(',')).bind(...chunk.flatMap(p=>[id,crypto.randomUUID(),brands.get(p.brand),p.name,p.size,p.price])))}}
  try{await db.batch(list)}catch(e){if(await db.prepare('SELECT id FROM tenants WHERE slug=?').bind(slug).first())platformError('Bu firma kodu kullanılıyor.',409);throw e}
  return {slug,name,seeded:b.seed===true?sampleCatalog.length:0};
 }
@@ -55,6 +55,11 @@ function tenantPage(html,base=''){
 }
 export const managerPage=tenantPage(page).replace("const API_BASE=$('meta[name=api-base]').content;","const firmaCode=new URLSearchParams(location.search).get('firma')||'';const API_BASE=$('meta[name=api-base]').content+'/t/'+encodeURIComponent(firmaCode);if(!/^[a-z][a-z0-9-]{1,38}[a-z0-9]$/.test(firmaCode)){location.replace('../');throw Error('Firma kodu gerekli');}")
  .replaceAll("'trocki-token'","'trocki-platform-token:'+firmaCode")
+ .replace("action('product-new','＋ Ürün ekle'))","action('product-new','＋ Ürün ekle')+action('stock-initialize','Boş stokları 10 yap'))")
+ .replace("function dashboard(el){","function customerShareAddress(){return new URL('../musteri/?firma='+encodeURIComponent(firmaCode),location.href).href}function customerShareCard(){const url=esc(customerShareAddress());return '<section class=\"panel\" style=\"margin-bottom:16px\"><h2 style=\"margin:0 0 8px\">Müşteri sipariş bağlantınız</h2><p>Müşterilerinize bu bağlantıyı gönderin. Üyelik ve sipariş ücretsizdir; ayrı lisans gerekmez.</p><p style=\"overflow-wrap:anywhere\"><a href=\"'+url+'\" target=\"_blank\" rel=\"noopener noreferrer\">'+url+'</a></p><button class=\"btn primary\" data-action=\"customer-link-copy\">Müşteri linkini kopyala</button> <a class=\"btn\" href=\"'+url+'\" target=\"_blank\" rel=\"noopener noreferrer\">Müşteri uygulamasını aç</a><p class=\"muted\">Müşteriler bağlantıyı telefon tarayıcısında açıp ana ekrana ekleyebilir.</p></section>'}function dashboard(el){")
+ .replace("action('neworder','＋ Yeni sipariş'))+(!state.company.configured?","action('neworder','＋ Yeni sipariş'))+customerShareCard()+(!state.company.configured?")
+ .replace("if(a==='theme'){toggleTheme();return}","if(a==='customer-link-copy'){try{await navigator.clipboard.writeText(customerShareAddress());toast('Müşteri bağlantısı kopyalandı.')}catch{toast('Bağlantıyı seçip kopyalayabilirsiniz.')}return}if(a==='theme'){toggleTheme();return}")
+ .replace("if(a==='refresh'){await load();return}","if(a==='stock-initialize'){if(!confirm('Yalnızca stoku 0 olan satışa açık ürünlere 10 adet başlangıç stoğu girilsin mi? Mevcut pozitif stoklar değişmeyecek.'))return;b.disabled=true;try{const r=await api('/stock/initialize','POST',{});await load();toast(r.updated+' ürünün stoğu 10 yapıldı.')}catch(err){toast(err.message);b.disabled=false}return}if(a==='refresh'){await load();return}")
  .replace("function login(){root.innerHTML=", "let autoAttempted=false;async function deviceLogin(){const key=localStorage.getItem('trocki-device-recovery:'+firmaCode);if(!key||autoAttempted)return false;autoAttempted=true;try{const r=await api('/login','POST',{username:'yonetici',password:key});token=r.token;sessionStorage.setItem('trocki-platform-token:'+firmaCode,token);await load(true);return true}catch(e){return false}}function login(){if(!autoAttempted&&localStorage.getItem('trocki-device-recovery:'+firmaCode)){root.textContent='Çalışma alanınız açılıyor…';deviceLogin().then(ok=>{if(!ok)login()});return}root.innerHTML=")
  .replace("if(a==='logout'){try", "if(a==='logout'){autoAttempted=true;try")
  .replace("<h1>Çalışma alanınıza giriş</h1><p class=\"muted\" style=\"font-size:14px\">Şirket hesabınızla günlük işlerinize devam edin.</p><form", "<h1>Bu firma bu cihazda kayıtlı değil</h1><p>Yeni firmanızı açın ve 15 gün şifresiz kullanın.</p><p><a class=\"btn primary\"> </a></p><details><summary>Mevcut personel veya eski firma erişimi</summary><form")
@@ -82,7 +87,20 @@ export default {async fetch(request,env){
    const route=match[2];
    if(route==='/api/license'&&request.method==='GET')return cors(platformJson(await licenseState(env.DB,firm)));
    if(route==='/api/license/activate'&&request.method==='POST')return cors(platformJson(await activateFirm(request,env,firm)));
-   if(!['/api/login','/api/logout'].includes(route)&&!(await licenseState(env.DB,firm)).active)platformError('15 günlük deneme süreniz sona erdi. TROÇKİ SU firma platformundan ücretli lisansınızı etkinleştirin.',402);
+   if(!(await licenseState(env.DB,firm)).active){
+    if(route.startsWith('/api/customer/')){
+     if(route==='/api/customer/orders'&&request.method==='POST')platformError('Bu işletme şu anda yeni sipariş alamıyor. Daha sonra tekrar deneyin.',409);
+    }else if(!['/api/login','/api/logout'].includes(route))platformError('15 günlük deneme süreniz sona erdi. TROÇKİ SU firma platformundan ücretli lisansınızı etkinleştirin.',402);
+   }
+   if(route==='/api/stock/initialize'&&request.method==='POST'){
+    const token=request.headers.get('x-staff-key')||'';
+    if(!token||token.length>200)platformError('Yönetici oturumu gerekli.',401);
+    const session=await env.DB.prepare('SELECT staff_id FROM sessions WHERE tenant_id=? AND token_hash=? AND expires>?').bind(firm.id,await platformSha(token),Date.now()).first();
+    if(!session)platformError('Yönetici oturumu gerekli.',401);
+    if(session.staff_id!=='root'&&!(await env.DB.prepare("SELECT id FROM staff WHERE tenant_id=? AND id=? AND active=1 AND role='admin'").bind(firm.id,session.staff_id).first()))platformError('Yönetici yetkisi gerekli.',403);
+    const updated=await env.DB.prepare('UPDATE products SET stock=10,version=version+1 WHERE tenant_id=? AND active=1 AND stock=0').bind(firm.id).run();
+    return cors(platformJson({updated:updated.meta.changes,stock:10}));
+   }
    url.pathname=route;const next=new Request(url,request);return cors(await baseWorker.fetch(next,{DB:tenantDB(env.DB,firm.id),ROOT_HASH:firm.root_hash,ROOT_SALT:firm.root_salt,APP_ORIGIN:platformOrigin}));
   }
   if(url.pathname==='/sirket/'||url.pathname==='/sirket')return htmlPage(managerPage);
