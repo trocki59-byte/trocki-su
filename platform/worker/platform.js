@@ -27,12 +27,35 @@ async function createFirm(db,b,ip){
  try{await db.batch(list)}catch(e){if(await db.prepare('SELECT id FROM tenants WHERE slug=?').bind(slug).first())platformError('Bu firma kodu kullanılıyor.',409);throw e}
  return {slug,name,seeded:b.seed===true?sampleCatalog.length:0};
 }
+const TRIAL_MS=15*24*60*60*1000;
+async function licenseState(db,firm){
+ const ends=Date.parse(firm.created_at)+TRIAL_MS;
+ if(!Number.isFinite(ends))platformError('Deneme süresi doğrulanamadı.',503);
+ const paid=!!(await db.prepare('SELECT id FROM platform_limits WHERE id=? AND count=1').bind('license-paid:'+firm.id).first());
+ return {active:paid||Date.now()<ends,paid,trial_ends_at:new Date(ends).toISOString(),days_left:Math.max(0,Math.ceil((ends-Date.now())/86400000))};
+}
+async function activateFirm(request,env,firm){
+ const b=await request.json(),token=request.headers.get('x-staff-key')||'';
+ if(!token||token.length>200)platformError('Yönetici girişi gerekiyor.',401);
+ const session=await env.DB.prepare('SELECT staff_id FROM sessions WHERE tenant_id=? AND token_hash=? AND expires>?').bind(firm.id,await platformSha(token),Date.now()).first();
+ if(session?.staff_id!=='root')platformError('Yönetici girişi gerekiyor.',403);
+ if(typeof env.LICENSE_SIGNING_KEY!=='string'||env.LICENSE_SIGNING_KEY.length<32)platformError('Lisans servisi henüz yapılandırılmadı.',503);
+ const code=bounded(b.code,128).replaceAll('-','').toLowerCase();
+ if(!/^[a-f0-9]{64}$/.test(code))platformError('Aktivasyon kodu geçersiz.',400);
+ const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(env.LICENSE_SIGNING_KEY),{name:'HMAC',hash:'SHA-256'},false,['verify']);
+ const signature=Uint8Array.from(code.match(/../g),v=>parseInt(v,16));
+ if(!await crypto.subtle.verify('HMAC',key,signature,new TextEncoder().encode('trocki-su-license-v1:'+firm.slug)))platformError('Aktivasyon kodu bu firmaya ait değil.',403);
+ await env.DB.prepare('INSERT INTO platform_limits(id,count,until) VALUES(?,1,0) ON CONFLICT(id) DO UPDATE SET count=1,until=0').bind('license-paid:'+firm.id).run();
+ return licenseState(env.DB,firm);
+}
 function tenantPage(html,base=''){
  return html.replace('name="api-base" content=""','name="api-base" content="'+base+'"')
  .replace('<script>','<script>\n/* Firma kodu yalnızca sunucuda kayıtlı yalıtılmış çalışma alanına yönlendirir. */\n')
 }
 export const managerPage=tenantPage(page).replace("const API_BASE=$('meta[name=api-base]').content;","const firmaCode=new URLSearchParams(location.search).get('firma')||'';const API_BASE=$('meta[name=api-base]').content+'/t/'+encodeURIComponent(firmaCode);if(!/^[a-z][a-z0-9-]{1,38}[a-z0-9]$/.test(firmaCode)){location.replace('../');throw Error('Firma kodu gerekli');}")
- .replaceAll("'trocki-token'","'trocki-platform-token:'+firmaCode");
+ .replaceAll("'trocki-token'","'trocki-platform-token:'+firmaCode")
+ .replace("if(!response.ok){if(response.status===401", "if(!response.ok){if(response.status===402){root.innerHTML='<main style=\"max-width:650px;margin:60px auto;padding:24px\"><h1>Deneme süreniz sona erdi</h1><p>Verileriniz korunuyor. Ödeme sonrası lisans kodunuzu etkinleştirin.</p><a href=\"../\">Firma platformuna ve lisans ekranına dön</a></main>';throw Error(data.error)}if(response.status===401")
+ .replace("else login()}finally{busy=false}","else if(!root.textContent.includes('Deneme süreniz sona erdi'))login()}finally{busy=false}");
 export const memberPage=tenantPage(customerPage).replace("API=$('meta[name=api-base]').content;","API=$('meta[name=api-base]').content+'/t/'+encodeURIComponent(new URLSearchParams(location.search).get('firma')||'');const firmaCode=new URLSearchParams(location.search).get('firma')||'';if(!/^[a-z][a-z0-9-]{1,38}[a-z0-9]$/.test(firmaCode)){location.replace('../');return;}")
  .replaceAll("'trocki-customer-token'","'trocki-platform-customer-token:'+firmaCode")
  .replace('<link rel="manifest" href="./manifest.webmanifest">','');
@@ -47,8 +70,12 @@ export default {async fetch(request,env){
    if(url.pathname==='/api/platform/register'&&request.method==='POST')return cors(platformJson(await createFirm(env.DB,await request.json(),request.headers.get('cf-connecting-ip')||'local'),201));
    if(url.pathname==='/api/platform/lookup'&&request.method==='GET'){const slug=(url.searchParams.get('firma')||'').toLowerCase();if(!regSlug.test(slug))platformError('Geçerli firma kodu girin.');const row=await env.DB.prepare('SELECT t.slug,c.name FROM tenants t JOIN company c ON c.tenant_id=t.id AND c.id=1 WHERE t.slug=?').bind(slug).first();if(!row)platformError('Firma bulunamadı.',404);return cors(platformJson(row))}
    const match=url.pathname.match(/^\/t\/([a-z][a-z0-9-]{1,38}[a-z0-9])(\/api\/.*)$/);if(!match)platformError('Firma veya işlem bulunamadı.',404);
-   const firm=await env.DB.prepare('SELECT id,root_hash,root_salt FROM tenants WHERE slug=?').bind(match[1]).first();if(!firm)platformError('Firma bulunamadı.',404);
-   url.pathname=match[2];const next=new Request(url,request);return cors(await baseWorker.fetch(next,{DB:tenantDB(env.DB,firm.id),ROOT_HASH:firm.root_hash,ROOT_SALT:firm.root_salt,APP_ORIGIN:platformOrigin}));
+   const firm=await env.DB.prepare('SELECT id,slug,created_at,root_hash,root_salt FROM tenants WHERE slug=?').bind(match[1]).first();if(!firm)platformError('Firma bulunamadı.',404);
+   const route=match[2];
+   if(route==='/api/license'&&request.method==='GET')return cors(platformJson(await licenseState(env.DB,firm)));
+   if(route==='/api/license/activate'&&request.method==='POST')return cors(platformJson(await activateFirm(request,env,firm)));
+   if(!['/api/login','/api/logout'].includes(route)&&!(await licenseState(env.DB,firm)).active)platformError('15 günlük deneme süreniz sona erdi. TROÇKİ SU firma platformundan ücretli lisansınızı etkinleştirin.',402);
+   url.pathname=route;const next=new Request(url,request);return cors(await baseWorker.fetch(next,{DB:tenantDB(env.DB,firm.id),ROOT_HASH:firm.root_hash,ROOT_SALT:firm.root_salt,APP_ORIGIN:platformOrigin}));
   }
   if(url.pathname==='/sirket/'||url.pathname==='/sirket')return htmlPage(managerPage);
   if(url.pathname==='/musteri/'||url.pathname==='/musteri')return htmlPage(memberPage);
