@@ -55,3 +55,21 @@ test('missing or invalid firm never reaches existing company storage, scoped SQL
  assert.throws(()=>scopeSQL('SELECT * FROM tenants','aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'));assert.throws(()=>scopeSQL('SELECT * FROM orders','invalid'));assert.throws(()=>scopeSQL('UPDATE orders SET status=?','aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'));
  assert.ok(managerPage.includes("'trocki-platform-token:'+firmaCode"));assert.ok(memberPage.includes("'trocki-platform-customer-token:'+firmaCode"));assert.ok(managerPage.includes("+'/t/'+encodeURIComponent(firmaCode)"));
 });
+test('15-day trial preserves data and requires firm-specific activation',async()=>{
+ const {createHmac}=await import('node:crypto');
+ const e=setup();e.LICENSE_SIGNING_KEY='test-key-only-immutable-not-production-0123456789';
+ const a='trial-firma-a',b='trial-firma-b';await create(e,a,'Trial firma A','TrialRecoveryA1234');await create(e,b,'Trial firma B','TrialRecoveryB1234');
+ const ka=(await login(e,a,'TrialRecoveryA1234')).token;
+ assert.equal((await api(e,tenant(a,'/license'))).days_left,15);
+ await api(e,tenant(a,'/brands'),'POST',{name:'Kalıcı Marka'},ka);
+ e.sqlite.prepare('UPDATE tenants SET created_at=? WHERE slug=?').run(new Date(Date.now()-15*86400000-1000).toISOString(),a);
+ assert.equal((await req(e,tenant(a,'/brands'),'GET',null,ka)).status,402);
+ assert.equal((await req(e,tenant(a,'/brands'),'POST',{name:'Bloke'},ka)).status,402);
+ assert.equal((await req(e,tenant(a,'/license/activate'),'POST',{code:'a'.repeat(64)},ka)).status,403);
+ const sign=s=>createHmac('sha256',e.LICENSE_SIGNING_KEY).update('trocki-su-license-v1:'+s).digest('hex');
+ assert.equal((await req(e,tenant(a,'/license/activate'),'POST',{code:sign(b)},ka)).status,403);
+ assert.equal((await req(e,tenant(a,'/license/activate'),'POST',{code:sign(a)})).status,401);
+ assert.equal((await api(e,tenant(a,'/license/activate'),'POST',{code:sign(a)},ka)).paid,true);
+ assert.equal((await api(e,tenant(a,'/brands'),'GET',null,ka))[0].name,'Kalıcı Marka');
+ assert.equal((await api(e,tenant(b,'/license'))).paid,false);
+});
