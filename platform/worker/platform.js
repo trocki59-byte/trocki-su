@@ -72,10 +72,26 @@ export const managerPage=tenantPage(page).replace("const API_BASE=$('meta[name=a
 export const memberPage=tenantPage(customerPage).replace("API=$('meta[name=api-base]').content;","API=$('meta[name=api-base]').content+'/t/'+encodeURIComponent(new URLSearchParams(location.search).get('firma')||'');const firmaCode=new URLSearchParams(location.search).get('firma')||'';if(!/^[a-z][a-z0-9-]{1,38}[a-z0-9]$/.test(firmaCode)){location.replace('../');return;}")
  .replaceAll("'trocki-customer-token'","'trocki-platform-customer-token:'+firmaCode")
  .replace('<link rel="manifest" href="./manifest.webmanifest">','');
-function htmlPage(html){return new Response(html,{headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store','referrer-policy':'no-referrer','x-content-type-options':'nosniff',"content-security-policy":"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data: https:; base-uri 'none'; frame-ancestors 'self'"}})}
+export function pwaManifest(role,slug,pages){
+ if(!['sirket','musteri'].includes(role)||!regSlug.test(slug))platformError('Geçersiz uygulama adresi.',400);
+ const origin=pages?'https://trocki59-byte.github.io/trocki-su/firmalar/':'https://trocki-su-firmalar.trocki59.chatgpt.site/';
+ const start=origin+role+'/?firma='+encodeURIComponent(slug),icons='https://trocki59-byte.github.io/trocki-su/firmalar/icons/';
+ return {id:start,start_url:start,scope:origin+role+'/',name:'Troçki Su · '+(role==='sirket'?'Şirket':'Müşteri')+' · '+slug,short_name:'Su '+(role==='sirket'?'Şirket':'Sipariş'),description:'Troçki Su yönetim ve sipariş uygulaması',display:'standalone',background_color:'#edf5f8',theme_color:'#0d514f',lang:'tr',icons:[192,512].map(size=>({src:icons+role+'-'+size+'.png',sizes:size+'x'+size,type:'image/png',purpose:'any'}))};
+}
+export function pwaPage(html,role){
+ const script='<script>(function(){const slug=new URLSearchParams(location.search).get("firma");if(!slug||!/^[a-z][a-z0-9-]{1,38}[a-z0-9]$/.test(slug))return;const role='+JSON.stringify(role)+',api=document.querySelector("meta[name=api-base]").content||location.origin,manifest=document.createElement("link");manifest.rel="manifest";manifest.crossOrigin="anonymous";manifest.href=api+"/app-manifest?role="+role+"&firma="+encodeURIComponent(slug)+"&entry="+(location.hostname==="trocki59-byte.github.io"?"pages":"site");document.head.appendChild(manifest);const icon=document.createElement("link");icon.rel="apple-touch-icon";icon.href="https://trocki59-byte.github.io/trocki-su/firmalar/icons/"+role+"-192.png";document.head.appendChild(icon);let installEvent;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvent=e});window.addEventListener("appinstalled",()=>{document.getElementById("pwa-install")?.remove()});document.addEventListener("DOMContentLoaded",()=>{if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)return;const btn=document.createElement("button");btn.id="pwa-install";btn.type="button";btn.textContent="⇩ Uygulamayı yükle";btn.style.cssText="position:fixed;z-index:9999;right:14px;bottom:"+(role==="sirket"?"16px":"88px")+";border:0;border-radius:12px;background:#0d514f;color:#fff;padding:11px 15px;font:600 14px system-ui;box-shadow:0 3px 16px #0003;cursor:pointer";btn.onclick=async()=>{if(installEvent){const event=installEvent;installEvent=null;await event.prompt();const choice=await event.userChoice;if(choice.outcome==="accepted")btn.remove()}else{const ios=/iPad|iPhone|iPod/.test(navigator.userAgent);alert(ios?"Paylaş menüsünden Ana Ekrana Ekle seçeneğine dokunun.":"Chrome veya Edge adres çubuğundaki yükleme simgesini ya da üç nokta menüsündeki Uygulamayı yükle seçeneğini kullanın.")}};document.body.appendChild(btn);if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{})});})();</script>';
+ return html.replace('</head>',script+'</head>');
+}
+export const pwaWorker="self.addEventListener('install',event=>self.skipWaiting());self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));self.addEventListener('fetch',event=>{if(event.request.mode==='navigate')event.respondWith(fetch(event.request).catch(()=>new Response('<!doctype html><html lang=tr><meta charset=utf-8><title>Troçki Su</title><h2>İnternet bağlantısı gerekli.</h2><p>Bağlantınızı kontrol edip uygulamayı yeniden açın.</p></html>',{status:503,headers:{'content-type':'text/html; charset=utf-8'}})))});";
+function htmlPage(html){return new Response(html,{headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store','referrer-policy':'no-referrer','x-content-type-options':'nosniff',"content-security-policy":"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; img-src 'self' data: https:; base-uri 'none'; frame-ancestors 'self'"}})}
 export default {async fetch(request,env){
  const url=new URL(request.url),origin=request.headers.get('origin'),cors=r=>{if(origin===platformOrigin){r.headers.set('access-control-allow-origin',platformOrigin);r.headers.set('vary','Origin');r.headers.set('access-control-allow-methods','GET, POST, PATCH, OPTIONS');r.headers.set('access-control-allow-headers','content-type, x-staff-key, x-customer-key, authorization')}return r};
  try{
+  if(url.pathname==='/app-manifest'&&request.method==='GET'){
+   const manifest=pwaManifest(url.searchParams.get('role'),url.searchParams.get('firma')||'',url.searchParams.get('entry')==='pages');
+   return new Response(JSON.stringify(manifest),{headers:{'content-type':'application/manifest+json; charset=utf-8','access-control-allow-origin':platformOrigin,'cache-control':'no-store'}});
+  }
+  if(/^\/(sirket|musteri)\/sw\.js$/.test(url.pathname))return new Response(pwaWorker,{headers:{'content-type':'text/javascript; charset=utf-8','cache-control':'no-cache'}});
   if(url.pathname.startsWith('/api/platform/')||url.pathname.startsWith('/t/')){
    if(origin&&origin!==url.origin&&origin!==platformOrigin)return platformJson({error:'İstek kaynağı geçersiz.'},403);
    if(request.method==='OPTIONS')return cors(new Response(null,{status:204}));
@@ -103,8 +119,8 @@ export default {async fetch(request,env){
    }
    url.pathname=route;const next=new Request(url,request);return cors(await baseWorker.fetch(next,{DB:tenantDB(env.DB,firm.id),ROOT_HASH:firm.root_hash,ROOT_SALT:firm.root_salt,APP_ORIGIN:platformOrigin}));
   }
-  if(url.pathname==='/sirket/'||url.pathname==='/sirket')return htmlPage(managerPage);
-  if(url.pathname==='/musteri/'||url.pathname==='/musteri')return htmlPage(memberPage);
+  if(url.pathname==='/sirket/'||url.pathname==='/sirket')return htmlPage(pwaPage(managerPage,'sirket'));
+  if(url.pathname==='/musteri/'||url.pathname==='/musteri')return htmlPage(pwaPage(memberPage,'musteri'));
   if(url.pathname==='/musteri/icon.svg')return new Response(customerIcon,{headers:{'content-type':'image/svg+xml'}});
   if(url.pathname==='/')return htmlPage(platformPage);
   return platformJson({error:'Sayfa bulunamadı.'},404);

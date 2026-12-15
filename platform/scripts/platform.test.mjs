@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
-import platform,{managerPage,memberPage} from '../worker/platform.js';
+import platform,{managerPage,memberPage,pwaManifest,pwaPage} from '../worker/platform.js';
 import {tenantDB,scopeSQL} from '../worker/tenant-db.js';
 const setup=()=>{const sqlite=new DatabaseSync(':memory:');sqlite.exec('PRAGMA foreign_keys=ON');sqlite.exec(readFileSync(new URL('../drizzle/0000_platform.sql',import.meta.url),'utf8'));const DB={prepare(sql){return {sql,args:[],bind(...a){this.args=a;return this},async first(){return sqlite.prepare(sql).get(...this.args)||null},async all(){return {results:sqlite.prepare(sql).all(...this.args)}},async run(){let r=sqlite.prepare(sql).run(...this.args);return {meta:{changes:r.changes}}}}},async batch(stmts){sqlite.exec('BEGIN');try{const out=stmts.map(s=>({meta:{changes:sqlite.prepare(s.sql).run(...s.args).changes}}));sqlite.exec('COMMIT');return out}catch(e){sqlite.exec('ROLLBACK');throw e}}};return {DB,sqlite}}
 const req=(e,path,method='GET',body,token='',customer=false,origin='')=>platform.fetch(new Request('https://platform.example'+path,{method,headers:{'content-type':'application/json',...(token?{[customer?'x-customer-key':'x-staff-key']:token}:{}),...(origin?{origin}:{})},body:body?JSON.stringify(body):undefined}),e)
@@ -104,4 +104,12 @@ test('customer link is visible in manager panel; customer membership does not ne
  e.sqlite.prepare('UPDATE tenants SET created_at=? WHERE slug=?').run(new Date(Date.now()-16*86400000).toISOString(),a);
  assert.equal((await req(e,tenant(a,'/customer/catalog'))).status,200);
  assert.equal((await req(e,tenant(a,'/customer/orders'),'POST',{})).status,409);
+});
+
+test('installable company and customer manifests have independent firm-scoped start URLs and icons',async()=>{
+ const slug='pwa-firma-a',a=pwaManifest('sirket',slug,true),b=pwaManifest('musteri',slug,true);
+ assert.notEqual(a.id,b.id);assert.equal(a.start_url,'https://trocki59-byte.github.io/trocki-su/firmalar/sirket/?firma=pwa-firma-a');assert.equal(b.start_url,'https://trocki59-byte.github.io/trocki-su/firmalar/musteri/?firma=pwa-firma-a');
+ assert.deepEqual(a.icons.map(i=>i.sizes),['192x192','512x512']);assert.equal(b.display,'standalone');assert.ok(pwaPage(managerPage,'sirket').includes('Uygulamayı yükle'));assert.ok(pwaPage(memberPage,'musteri').includes('Uygulamayı yükle'));
+ const e=setup(),r=await req(e,'/app-manifest?role=sirket&firma=pwa-firma-a&entry=pages');assert.equal(r.status,200);assert.equal((await r.json()).id,a.id);
+ assert.equal((await req(e,'/musteri/sw.js')).status,200);assert.equal((await req(e,'/app-manifest?role=wrong&firma=pwa-firma-a')).status,400)
 });
