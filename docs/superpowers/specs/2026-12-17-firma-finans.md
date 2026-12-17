@@ -1,0 +1,2 @@
+# Firma finansı
+Keep the existing customer list and add supplier cards, internal purchase/sales invoices, cash and bank. Prefer integration with existing orders and collections over standalone ledgers that would double count. Drafts never move stock; posting purchase increases stock, independent sale decreases it, order invoice reuses original movement. Apply three sequential line discounts. Separate actual receipt/payment from invoice and cash from bank. Manual transfers only; no statutory invoicing. Preserve existing records and tenant boundaries.

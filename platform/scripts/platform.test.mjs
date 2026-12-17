@@ -4,7 +4,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import platform,{managerPage,memberPage,pwaManifest,pwaPage} from '../worker/platform.js';
 import {tenantDB,scopeSQL} from '../worker/tenant-db.js';
-const setup=()=>{const sqlite=new DatabaseSync(':memory:');sqlite.exec('PRAGMA foreign_keys=ON');sqlite.exec(readFileSync(new URL('../drizzle/0000_platform.sql',import.meta.url),'utf8'));const DB={prepare(sql){return {sql,args:[],bind(...a){this.args=a;return this},async first(){return sqlite.prepare(sql).get(...this.args)||null},async all(){return {results:sqlite.prepare(sql).all(...this.args)}},async run(){let r=sqlite.prepare(sql).run(...this.args);return {meta:{changes:r.changes}}}}},async batch(stmts){sqlite.exec('BEGIN');try{const out=stmts.map(s=>({meta:{changes:sqlite.prepare(s.sql).run(...s.args).changes}}));sqlite.exec('COMMIT');return out}catch(e){sqlite.exec('ROLLBACK');throw e}}};return {DB,sqlite}}
+const setup=()=>{const sqlite=new DatabaseSync(':memory:');sqlite.exec('PRAGMA foreign_keys=ON');sqlite.exec(readFileSync(new URL('../drizzle/0000_platform.sql',import.meta.url),'utf8'));sqlite.exec(readFileSync(new URL('../drizzle/0001_finance.sql',import.meta.url),'utf8'));const DB={prepare(sql){return {sql,args:[],bind(...a){this.args=a;return this},async first(){return sqlite.prepare(sql).get(...this.args)||null},async all(){return {results:sqlite.prepare(sql).all(...this.args)}},async run(){let r=sqlite.prepare(sql).run(...this.args);return {meta:{changes:r.changes}}}}},async batch(stmts){sqlite.exec('BEGIN');try{const out=stmts.map(s=>({meta:{changes:sqlite.prepare(s.sql).run(...s.args).changes}}));sqlite.exec('COMMIT');return out}catch(e){sqlite.exec('ROLLBACK');throw e}}};return {DB,sqlite}}
 const req=(e,path,method='GET',body,token='',customer=false,origin='')=>platform.fetch(new Request('https://platform.example'+path,{method,headers:{'content-type':'application/json',...(token?{[customer?'x-customer-key':'x-staff-key']:token}:{}),...(origin?{origin}:{})},body:body?JSON.stringify(body):undefined}),e)
 async function api(e,path,method,body,token,customer){const r=await req(e,path,method,body,token,customer);const d=await r.json();assert.ok(r.ok,JSON.stringify({path,status:r.status,d}));return d}
 const reg=(slug,name,password,seed=false)=>({slug,name,password,seed,phone:'02121234567',address:'Örnek İşletme Adresi',regions:'Merkez\nSahil'});
@@ -123,4 +123,48 @@ test('saved firm resumes from platform page instead of restarting a trial',async
  assert.equal(simulate({'trocki-device-recovery:firma-test':'device-secret'}),'https://trocki59-byte.github.io/trocki-su/firmalar/sirket/?firma=firma-test');
  assert.equal(simulate(saved,'?yeni=1'),'');assert.equal(simulate(saved,'?cikis=1'),'');assert.equal(simulate({'trocki-last-firma':'firma-test'}),'');
  assert.ok(managerPage.includes("location.assign('../?cikis=1')"));assert.ok(managerPage.includes('../?yeni=1'));
+});
+
+test('accounting stays in tenant, posts purchase once and keeps manual bank receipts out of cash',async()=>{
+ const e=setup(),s='account-su',t='isolated-su';await create(e,s,'Firma A','TestingAcctA123',true);await create(e,t,'Firma B','TestingAcctB123');
+ const k=(await login(e,s,'TestingAcctA123')).token,l=(await login(e,t,'TestingAcctB123')).token;
+ const send=(p,m,b)=>api(e,tenant(s,'/finance/'+p),m,b,k);
+ const v=await send('suppliers','POST',{name:'Kaynak Suları'});
+ const [p]=await api(e,tenant(s,'/products'),'GET',null,k);
+ const inv=await send('invoices','POST',{kind:'purchase',party_id:v.id,number:'A-1',lines:[{product_id:p.id,qty:2,price:10000,discounts:[1000,500,200],vat:0}]});
+ assert.equal(inv.total,16758);
+ const stock=async()=> (await api(e,tenant(s,'/products'),'GET',null,k)).find(x=>x.id===p.id).stock;
+ assert.equal(await stock(),10);
+ await send('post','POST',{id:inv.id}); await send('post','POST',{id:inv.id});
+ assert.equal(await stock(),12);
+ const account=await send('accounts','POST',{name:'İşletme hesabı'});
+ await send('movements','POST',{direction:'in',method:'Havale',amount:1000,account_id:account.id,note:'Test',request_id:crypto.randomUUID()});
+ const report=await send('movements','GET');assert.equal(report.balance.Nakit,0);assert.equal(report.balance.Havale,1000);
+ assert.deepEqual(await api(e,tenant(t,'/finance/suppliers'),'GET',null,l),[]);
+ assert.equal((await req(e,tenant(t,'/finance/post'),'POST',{id:inv.id},l)).status,404);
+});
+
+test('order invoice preserves stock and bank collection is counted once; independent shortage rolls back',async()=>{
+ const e=setup(),s='fin-order-su';await create(e,s,'Finance Order','TestingAcctC123',true);
+ const k=(await login(e,s,'TestingAcctC123')).token;
+ const f=(p,b)=>req(e,tenant(s,'/finance/'+p),b?'POST':'GET',b,k);
+ const send=(p,b)=>api(e,tenant(s,'/finance/'+p),b?'POST':'GET',b,k);
+ const [p]=await api(e,tenant(s,'/products'),'GET',null,k);
+ const member=await api(e,tenant(s,'/customer/signup'),'POST',{first_name:'Örnek',last_name:'Kişi',phone:'05321110005',address:'Test Sokak 12',region:'Merkez',password:'SampleAcctA123'});
+ const order=await api(e,tenant(s,'/customer/orders'),'POST',{request_id:crypto.randomUUID(),payment:'Nakit',items:[{product_id:p.id,qty:2}]},member.token,true);
+ const stock=async()=> (await api(e,tenant(s,'/products'),'GET',null,k)).find(x=>x.id===p.id).stock;
+ const inv=await send('invoices',{kind:'sale',party_id:member.member.customer_id,order_id:order.id,number:'S-42'});
+ await send('post',{id:inv.id});assert.equal(await stock(),8);
+ const account=await send('accounts',{name:'Banka'});
+ const move={direction:'in',method:'Havale',account_id:account.id,invoice_id:inv.id,amount:inv.total,request_id:crypto.randomUUID()};
+ assert.equal((await f('movements',move)).status,409);
+ await api(e,tenant(s,'/orders/'+order.id),'PATCH',{status:'Teslim edildi',self_delivery:true,version:0},k);
+ assert.equal((await send('movements',move)).id,(await send('movements',move)).id);
+ assert.equal((await f('movements',{...move,request_id:crypto.randomUUID()})).status,409);
+ const {balance,records}=await send('movements');assert.equal(balance.Havale,inv.total);assert.equal(balance.Nakit,0);assert.equal(records.length,1);
+ assert.equal((await send('invoices'))[0].paid,inv.total);
+ assert.equal((await req(e,tenant(s,'/collections'),'POST',{order_id:order.id,method:'Nakit'},k)).status,409);
+ const draft=await send('invoices',{kind:'sale',party_id:member.member.customer_id,number:'S-43',lines:[{product_id:p.id,qty:9,price:10000,discounts:[0,0,0]}]});
+ assert.equal((await f('post',{id:draft.id})).status,409);assert.equal(await stock(),8);
+ await send('discard',{id:draft.id});assert.equal((await send('invoices')).length,1);
 });

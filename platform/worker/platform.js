@@ -1,3 +1,5 @@
+import {financeUI} from './finance-ui.js';
+import {financeRoute} from './finance.js';
 import baseWorker from './index.js';
 import {tenantDB} from './tenant-db.js';
 import {platformPage} from './platform-home.js';
@@ -53,7 +55,10 @@ function tenantPage(html,base=''){
  return html.replace('name="api-base" content=""','name="api-base" content="'+base+'"')
  .replace('<script>','<script>\n/* Firma kodu yalnızca sunucuda kayıtlı yalıtılmış çalışma alanına yönlendirir. */\n')
 }
-export const managerPage=tenantPage(page).replace("const API_BASE=$('meta[name=api-base]').content;","const firmaCode=new URLSearchParams(location.search).get('firma')||'';const API_BASE=$('meta[name=api-base]').content+'/t/'+encodeURIComponent(firmaCode);if(!/^[a-z][a-z0-9-]{1,38}[a-z0-9]$/.test(firmaCode)){location.replace('../?yeni=1');throw Error('Firma kodu gerekli');}if(localStorage.getItem('trocki-device-recovery:'+firmaCode))localStorage.setItem('trocki-last-firma',firmaCode);")
+export const managerPage=tenantPage(page)
+ .replace("<script>","<script>\n"+financeUI)
+ .replace("...(admin?[['products'", "...(admin?[['suppliers','◇','Tedarikçiler'],['purchase-invoices','＋','Alış Faturaları'],['sale-invoices','▤','Satış Faturaları'],['cash','₺','Kasa'],['bank','▣','Banka'],['products'")
+ .replace("else if(view==='customers')", "else if(state.user.role==='admin'&&financeViews.includes(view))financeView(content,view);else if(view==='customers')").replace("const API_BASE=$('meta[name=api-base]').content;","const firmaCode=new URLSearchParams(location.search).get('firma')||'';const API_BASE=$('meta[name=api-base]').content+'/t/'+encodeURIComponent(firmaCode);if(!/^[a-z][a-z0-9-]{1,38}[a-z0-9]$/.test(firmaCode)){location.replace('../?yeni=1');throw Error('Firma kodu gerekli');}if(localStorage.getItem('trocki-device-recovery:'+firmaCode))localStorage.setItem('trocki-last-firma',firmaCode);")
  .replaceAll("'trocki-token'","'trocki-platform-token:'+firmaCode")
  .replace("action('product-new','＋ Ürün ekle'))","action('product-new','＋ Ürün ekle')+action('stock-initialize','Boş stokları 10 yap'))")
  .replace("function dashboard(el){","function customerShareAddress(){return new URL('../musteri/?firma='+encodeURIComponent(firmaCode),location.href).href}function customerShareCard(){const url=esc(customerShareAddress());return '<section class=\"panel\" style=\"margin-bottom:16px\"><h2 style=\"margin:0 0 8px\">Müşteri sipariş bağlantınız</h2><p>Müşterilerinize bu bağlantıyı gönderin. Üyelik ve sipariş ücretsizdir; ayrı lisans gerekmez.</p><p style=\"overflow-wrap:anywhere\"><a href=\"'+url+'\" target=\"_blank\" rel=\"noopener noreferrer\">'+url+'</a></p><button class=\"btn primary\" data-action=\"customer-link-copy\">Müşteri linkini kopyala</button> <a class=\"btn\" href=\"'+url+'\" target=\"_blank\" rel=\"noopener noreferrer\">Müşteri uygulamasını aç</a><p class=\"muted\">Müşteriler bağlantıyı telefon tarayıcısında açıp ana ekrana ekleyebilir.</p><a href=\"../?yeni=1\">Başka firma oluştur</a></section>'}function dashboard(el){")
@@ -108,6 +113,15 @@ export default {async fetch(request,env){
     if(route.startsWith('/api/customer/')){
      if(route==='/api/customer/orders'&&request.method==='POST')platformError('Bu işletme şu anda yeni sipariş alamıyor. Daha sonra tekrar deneyin.',409);
     }else if(!['/api/login','/api/logout'].includes(route))platformError('15 günlük deneme süreniz sona erdi. TROÇKİ SU firma platformundan ücretli lisansınızı etkinleştirin.',402);
+   }
+   if(route.startsWith('/api/finance/')){
+    const token=request.headers.get('x-staff-key')||'';
+    if(!token||token.length>200)platformError('Yönetici oturumu gerekli.',401);
+    const session=await env.DB.prepare('SELECT staff_id FROM sessions WHERE tenant_id=? AND token_hash=? AND expires>?').bind(firm.id,await platformSha(token),Date.now()).first();
+    if(!session)platformError('Yönetici oturumu gerekli.',401);
+    const actor=session.staff_id==='root'?{id:'root',name:'Yönetici'}:await env.DB.prepare("SELECT id,name FROM staff WHERE tenant_id=? AND id=? AND active=1 AND role='admin'").bind(firm.id,session.staff_id).first();
+    if(!actor)platformError('Yönetici yetkisi gerekli.',403);
+    return cors(platformJson(await financeRoute(request,env.DB,firm.id,route,actor)));
    }
    if(route==='/api/stock/initialize'&&request.method==='POST'){
     const token=request.headers.get('x-staff-key')||'';
